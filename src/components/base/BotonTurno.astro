@@ -46,4 +46,14 @@ const { mensaje = 'Hola, quiero pedir un turno.' } = Astro.props;
       padding-inline: var(--espacio-4);
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .turno {
+      transition: none;
+    }
+
+    .turno:active {
+      transform: none;
+    }
+  }
 </style>

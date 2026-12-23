@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type Response } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import sharp from 'sharp';
 
@@ -80,10 +80,10 @@ test.describe('sin animación', () => {
       { ancho: 1440, alto: 900, foto: /silla-escritorio/, tope: 180_000 },
     ]) {
       const pedidos: string[] = [];
-      let bytes = 0;
-      const anotar = async (respuesta: import('@playwright/test').Response) => {
+      const cuerpos: Array<Promise<Buffer>> = [];
+      const anotar = (respuesta: Response) => {
         pedidos.push(respuesta.url());
-        bytes += (await respuesta.body().catch(() => Buffer.alloc(0))).length;
+        cuerpos.push(respuesta.body());
       };
       // Sin esto, la página anterior también pide la foto al cambiar de tamaño.
       await page.goto('about:blank');
@@ -91,6 +91,7 @@ test.describe('sin animación', () => {
       await abrir(page, ancho, alto);
       await page.waitForLoadState('networkidle');
       page.off('response', anotar);
+      const bytes = (await Promise.all(cuerpos)).reduce((suma, cuerpo) => suma + cuerpo.length, 0);
 
       const actual = await page
         .locator('.portada__foto')
@@ -134,11 +135,16 @@ test.describe('sin animación', () => {
     await expect(boton).toHaveCSS('outline-style', 'solid');
     await expect(boton).toHaveCSS('outline-width', '3px');
     await expect(boton).toHaveCSS('outline-color', 'rgb(23, 54, 42)');
+    const marca = page.locator('.encabezado__marca');
+    await marca.focus();
+    await expect(marca).toHaveCSS('outline-style', 'solid');
+    await expect(marca).toHaveCSS('outline-color', 'rgb(224, 176, 74)');
   });
 
-  test('P4. Con movimiento reducido la foto no se mueve', async ({ page }) => {
+  test('P4. Con movimiento reducido no se mueven la foto ni el botón', async ({ page }) => {
     await abrir(page, 1440, 900);
     await expect(page.locator('.portada__foto')).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('.portada .turno')).toHaveCSS('transition-duration', '0s');
   });
 });
 

@@ -158,7 +158,9 @@ const [fotoCelular, fotoEscritorio] = await Promise.all([
     }
   }
 
-  @media (min-width: 48rem) and (orientation: landscape) and (max-aspect-ratio: 3 / 2) {
+  /* También en el celular acostado, donde la portada es más alta que la pantalla. */
+  @media (min-width: 48rem) and (orientation: landscape) and (max-aspect-ratio: 3 / 2),
+    (min-width: 48rem) and (orientation: landscape) and (max-height: 39.99rem) {
     .portada__foto {
       object-position: 40% 100%;
     }
