@@ -29,7 +29,7 @@ export const DOCUMENTOS_OBLIGATORIOS: readonly DocumentoLegal[] = [
 
 export const DESCRIPCIONES_LEGALES: Record<DocumentoLegal, string> = {
   terminos:
-    'Cómo funciona este sitio, qué pasa cuando nos escribes por el formulario de contacto y qué derechos tienes como consumidor en Colombia.',
+    'Cómo funciona este sitio, qué pasa cuando nos escribes por WhatsApp para pedir un turno y qué derechos tienes como consumidor en Colombia.',
   'datos-personales':
     'Descubre qué datos tuyos recogemos, para qué los usamos, cuánto tiempo los guardamos y cómo ejercer tus derechos sobre ellos.',
   cookies:
