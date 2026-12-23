@@ -329,7 +329,10 @@ test('1. Las cuatro páginas vigentes responden 200 con su h1, versión, título
       'href',
       `https://ejemplo.com/legal/${pagina.documento}/`,
     );
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow',
+    );
     await expect(page.getByText('Esta versión ya no está vigente.', { exact: true })).toHaveCount(0);
     await expect(
       page.getByRole('heading', { name: 'Versiones anteriores' }),
@@ -1996,7 +1999,7 @@ test('36. Las descripciones legales son las de la plantilla y cada página las p
 }) => {
   const esperadas: Record<string, string> = {
     terminos:
-      'Cómo funciona este sitio, qué pasa cuando nos escribes por el formulario de contacto y qué derechos tienes como consumidor en Colombia.',
+      'Cómo funciona este sitio, qué pasa cuando nos escribes por WhatsApp para pedir un turno y qué derechos tienes como consumidor en Colombia.',
     'datos-personales':
       'Descubre qué datos tuyos recogemos, para qué los usamos, cuánto tiempo los guardamos y cómo ejercer tus derechos sobre ellos.',
     cookies:
@@ -2016,7 +2019,7 @@ test('36. Las descripciones legales son las de la plantilla y cada página las p
   }
 });
 
-test('37. Pie, barra y copyright usan el nombre del negocio y no dejan rastro de Pharos', async ({
+test('37. Pie, barra y copyright usan el nombre del negocio y solo nombran a Pharos en el aviso de sitio de muestra', async ({
   page,
 }) => {
   // El año del build, en hora de Colombia, calculado aparte del código del pie.
@@ -2035,7 +2038,9 @@ test('37. Pie, barra y copyright usan el nombre del negocio y no dejan rastro de
     const cabecera =
       ruta === '/' ? '' : await page.locator('header.legal-barra').innerHTML();
     const pie = await page.locator('footer.pie').innerHTML();
-    expect(`${cabecera} ${pie}`.toLowerCase(), ruta).not.toContain('pharos');
+    const partes = `${cabecera} ${pie}`.split('Sitio de muestra de Pharos Dev, negocio ficticio');
+    expect(partes, `el aviso aparece una sola vez en ${ruta}`).toHaveLength(2);
+    expect(partes.join('').toLowerCase(), ruta).not.toContain('pharos');
   }
 
   for (const pagina of paginas) {

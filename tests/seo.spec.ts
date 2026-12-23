@@ -973,7 +973,12 @@ test('C9: el build no revisa un HTML copiado de public/', () => {
   try {
     const resultado = ejecutarBuild('npx astro build --outDir dist-seo-publico', {});
     expect(resultado.estado, resultado.salida).toBe(0);
-    expectPaginasRevisadas(resultado.salida, DIST_SEO_PUBLICO);
+    expectPaginasRevisadas(
+      resultado.salida,
+      DIST_SEO_PUBLICO,
+      undefined,
+      contarPaginasLegalesFechadas(DIST_SEO_PUBLICO),
+    );
     expect(resultado.salida).not.toContain('google1234');
     expect(existsSync(path.join(DIST_SEO_PUBLICO, 'google1234.html'))).toBe(true);
   } finally {
@@ -1046,7 +1051,7 @@ function contarPaginasRevisadas(salida: string): number {
 }
 
 // Las páginas legales fechadas llevan noindex y no van en el sitemap, pero el
-// modo demo las revisa igual: en ese build se suman al máximo.
+// build las revisa igual, en demo y en el sitio de muestra: se suman al máximo.
 function contarPaginasLegalesFechadas(dir: string): number {
   return listarHtml(dir).filter((relativo) =>
     /^legal\/(?:terminos|datos-personales|cookies|reembolso)\/\d{4}-\d{2}-\d{2}\/index\.html$/.test(relativo),
@@ -1072,7 +1077,12 @@ test('el build real de la plantilla pasa la revisión SEO y lo dice', () => {
     expect(resultado.estado, resultado.salida).toBe(0);
     const paginasSitemap = contarPaginasEnSitemap(DIST_SEO_NORMAL);
     expect(paginasSitemap).toBeGreaterThan(0);
-    expectPaginasRevisadas(resultado.salida, DIST_SEO_NORMAL);
+    expectPaginasRevisadas(
+      resultado.salida,
+      DIST_SEO_NORMAL,
+      undefined,
+      contarPaginasLegalesFechadas(DIST_SEO_NORMAL),
+    );
 
     expect(existsSync(path.join(DIST_SEO_NORMAL, 'prueba-seo', 'index.html'))).toBe(false);
     expect(listarHtml(DIST_SEO_NORMAL).some((archivo) => archivo.includes('prueba-seo'))).toBe(
@@ -1152,7 +1162,12 @@ test('sin SITIO_PRUEBA_SEO=1 no se inyecta /prueba-seo ni siquiera con SITIO_PRU
       );
       const etiqueta = JSON.stringify(variables);
       expect(resultado.estado, `${etiqueta}\n${resultado.salida}`).toBe(0);
-      expectPaginasRevisadas(resultado.salida, DIST_SEO_SIN_PRUEBAS, etiqueta);
+      expectPaginasRevisadas(
+        resultado.salida,
+        DIST_SEO_SIN_PRUEBAS,
+        etiqueta,
+        contarPaginasLegalesFechadas(DIST_SEO_SIN_PRUEBAS),
+      );
       expect(
         existsSync(path.join(DIST_SEO_SIN_PRUEBAS, 'prueba-seo', 'index.html')),
         etiqueta,

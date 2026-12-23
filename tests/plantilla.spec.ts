@@ -237,7 +237,7 @@ test('6. canonical y og:url usan SITIO_URL, salvo en páginas con noindex', asyn
   expect(paginaPruebaOtro).not.toContain('<meta property="og:url"');
 });
 
-test('7. Sin SITIO_DEMO solo las páginas marcadas llevan noindex y robots.txt permite el rastreo', async ({
+test('7. Sin SITIO_DEMO todas las páginas llevan noindex y robots.txt es el de la demo, sin sitemap', async ({
   request,
 }) => {
   const paginas = listarHtml(DIST);
@@ -247,24 +247,14 @@ test('7. Sin SITIO_DEMO solo las páginas marcadas llevan noindex y robots.txt p
 
   for (const relativo of paginas) {
     const html = readFileSync(path.join(DIST, relativo), 'utf8');
-    if (relativo === '404.html' || relativo === 'prueba-jsonld/index.html' || /^legal\/(?:terminos|datos-personales|cookies|reembolso)\/\d{4}-\d{2}-\d{2}\/index\.html$/.test(relativo)) {
-      expect(html, `${relativo} debe llevar noindex, nofollow`).toContain(
-        '<meta name="robots" content="noindex, nofollow">',
-      );
-    } else {
-      // Si un cliente agrega una página que debe llevar noindex (por ejemplo
-      // /gracias), la suma a la condición de arriba.
-      expect(html, `${relativo} no debe tener noindex`).not.toMatch(
-        /<meta[^>]+name="robots"[^>]+noindex/i,
-      );
-    }
+    expect(html, `${relativo} debe llevar noindex, nofollow`).toContain(
+      '<meta name="robots" content="noindex, nofollow">',
+    );
   }
 
   const respuesta = await request.get('/robots.txt');
   expect(respuesta.status()).toBe(200);
-  expect(await respuesta.text()).toBe(
-    'User-agent: *\nAllow: /\nSitemap: https://ejemplo.com/sitemap-index.xml\n',
-  );
+  expect(await respuesta.text()).toBe('User-agent: *\nAllow: /\n');
 });
 
 test('8. Con SITIO_DEMO=1 el inicio y la 404 llevan noindex y robots.txt permite el rastreo sin sitemap', async () => {
@@ -285,30 +275,20 @@ test('8. Con SITIO_DEMO=1 el inicio y la 404 llevan noindex y robots.txt permite
   expect(robots).toBe('User-agent: *\nAllow: /\n');
 });
 
-test('9. Con SITIO_DEMO distinto de 1 el sitio se comporta como sin la variable', async () => {
+test('9. Con SITIO_DEMO distinto de 1 todas las páginas llevan noindex y robots.txt es el de la demo', async () => {
   for (const valor of ['', '0', '01', '1 ', ' 1', 'true']) {
     construirDemo(valor);
 
     for (const relativo of listarHtml(DIST_DEMO)) {
-      if (relativo === 'prueba-jsonld/index.html') {
-        continue;
-      }
       const html = readFileSync(path.join(DIST_DEMO, relativo), 'utf8');
-      if (relativo === '404.html' || /^legal\/(?:terminos|datos-personales|cookies|reembolso)\/\d{4}-\d{2}-\d{2}\/index\.html$/.test(relativo)) {
-        expect(html, `${relativo} con SITIO_DEMO=${JSON.stringify(valor)} debe llevar noindex`).toContain(
-          '<meta name="robots" content="noindex, nofollow">',
-        );
-      } else {
-        expect(
-          html,
-          `${relativo} con SITIO_DEMO=${JSON.stringify(valor)} no debe tener noindex`,
-        ).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
-      }
+      expect(html, `${relativo} con SITIO_DEMO=${JSON.stringify(valor)} debe llevar noindex`).toContain(
+        '<meta name="robots" content="noindex, nofollow">',
+      );
     }
 
     const robots = readFileSync(path.join(DIST_DEMO, 'robots.txt'), 'utf8');
     expect(robots, `robots.txt con SITIO_DEMO=${JSON.stringify(valor)}`).toBe(
-      'User-agent: *\nAllow: /\nSitemap: https://ejemplo.com/sitemap-index.xml\n',
+      'User-agent: *\nAllow: /\n',
     );
   }
 });
@@ -464,16 +444,16 @@ test('13. SITIO_URL exige un origen http o https válido y usa el origen en cano
   expect(inicioPruebas).toContain('<link rel="canonical" href="https://ejemplo.com/">');
 });
 
-test('14. SITIO_DEMO avisa con valores no reconocidos y solo el 1 exacto activa el modo demo', () => {
+test('14. SITIO_DEMO avisa con valores no reconocidos, que se ignoran, y robots.txt sigue siendo el de la demo', () => {
   for (const valor of ['true', '01', '1 ', ' 1']) {
     const resultado = construirEnDistDemo({ SITIO_DEMO: valor });
     expect(resultado.estado, `SITIO_DEMO=${JSON.stringify(valor)} debe compilar`).toBe(0);
     expect(resultado.salida, `debe advertir por ${JSON.stringify(valor)}`).toContain(
-      `SITIO_DEMO="${valor}"`,
+      `Aviso: SITIO_DEMO="${valor}" no es un valor reconocido; se ignora.`,
     );
     const robots = readFileSync(path.join(DIST_DEMO, 'robots.txt'), 'utf8');
     expect(robots, `robots.txt con SITIO_DEMO=${JSON.stringify(valor)}`).toBe(
-      'User-agent: *\nAllow: /\nSitemap: https://ejemplo.com/sitemap-index.xml\n',
+      'User-agent: *\nAllow: /\n',
     );
   }
 

@@ -1,6 +1,5 @@
-// Configuración de SEO del sitio. Al crear un cliente nuevo, cambia estos tres
-// campos: la revisión del build valida con ellos el h1 y el título de la
-// página de inicio.
+// Configuración de SEO del sitio: la revisión del build valida con estos tres
+// campos el h1 y el título de la página de inicio.
 export interface ConfiguracionSeo {
   /** Servicio principal del negocio, en palabras que la gente busca. */
   servicio: string;
@@ -11,7 +10,7 @@ export interface ConfiguracionSeo {
 }
 
 export const configuracionSeo: ConfiguracionSeo = {
-  servicio: 'sitios web',
-  variantes: ['sitio web', 'páginas web', 'página web'],
+  servicio: 'barbería',
+  variantes: ['barbero', 'corte de cabello', 'corte de pelo'],
   ciudad: 'Neiva',
 };
