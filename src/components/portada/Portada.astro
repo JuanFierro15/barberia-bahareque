@@ -65,7 +65,7 @@ const EN_CELULAR = ['corte', 'barba'];
 <style>
   .portada {
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template: auto 1fr auto / minmax(0, 1fr);
     min-height: calc(100vh - var(--alto-encabezado));
     min-height: calc(100svh - var(--alto-encabezado));
     background-color: var(--color-pared);
@@ -178,6 +178,7 @@ const EN_CELULAR = ['corte', 'barba'];
 
   .precios {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--espacio-2) var(--espacio-4);
     padding: var(--espacio-2) var(--margen) var(--espacio-4);

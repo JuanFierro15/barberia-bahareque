@@ -138,3 +138,28 @@ test('P6. La fila se anuncia como ilustración, no como la fila de ahora', async
     'Ilustración: tres sillas plásticas ocupadas con una gorra, un morral y un periódico, y una cuarta libre con un letrero que dice Tu turno.',
   );
 });
+
+test('P7. Con letras más anchas la portada no se desborda en el celular', async ({ page }) => {
+  // El espaciado de WCAG 1.4.12 ensancha el texto como lo hace la fuente del
+  // sistema en algunos equipos, mientras llegan las del sitio.
+  for (const [ancho, alto] of [
+    [320, 568],
+    [360, 640],
+    [390, 844],
+  ]) {
+    await abrir(page, ancho, alto);
+    await page.addStyleTag({
+      content: '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+    });
+    const fuera = await page.evaluate(() =>
+      [...document.querySelectorAll('.portada, .portada h1, .portada p, .turno, .precios li')]
+        .filter((elemento) => elemento.getBoundingClientRect().right > window.innerWidth)
+        .map((elemento) => elemento.className || elemento.tagName),
+    );
+    expect(fuera, `${ancho}x${alto}`).toEqual([]);
+    const desborde = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(desborde, `${ancho}x${alto}`).toBeLessThanOrEqual(0);
+  }
+});
