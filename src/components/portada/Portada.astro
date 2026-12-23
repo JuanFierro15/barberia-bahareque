@@ -1,0 +1,174 @@
+---
+import { getImage } from 'astro:assets';
+import BotonTurno from '../base/BotonTurno.astro';
+import Letrero from '../base/Letrero.astro';
+import celular from '../../assets/fotos/silla-celular.jpg';
+import escritorio from '../../assets/fotos/silla-escritorio.jpg';
+
+const [fotoCelular, fotoEscritorio] = await Promise.all([
+  getImage({ src: celular, format: 'webp', quality: 72, widths: [540, 800, 1200] }),
+  getImage({ src: escritorio, format: 'webp', quality: 72, widths: [1024, 1440, 1920, 2200] }),
+]);
+---
+
+<section class="portada">
+  <picture>
+    <source
+      media="(min-width: 48rem) and (orientation: landscape)"
+      srcset={fotoEscritorio.srcSet.attribute}
+      sizes="max(100vw, 178vh)"
+      width={escritorio.width}
+      height={escritorio.height}
+    />
+    <img
+      class="portada__foto"
+      src={fotoCelular.src}
+      srcset={fotoCelular.srcSet.attribute}
+      sizes="max(100vw, 84vh)"
+      width={celular.width}
+      height={celular.height}
+      alt="Silla de barbero antigua, de cuero verde y esmalte blanco, en un salón con piso de baldosa"
+      fetchpriority="high"
+    />
+  </picture>
+
+  <div class="portada__letrero">
+    <Letrero>
+      <h1>La barbería de Neiva donde nadie te afana</h1>
+      <p>Siéntate, conversa o quédate en silencio. Escríbenos y te apartamos el turno.</p>
+      <BotonTurno />
+    </Letrero>
+  </div>
+
+  <p class="portada__aviso">
+    Sitio de muestra: el negocio es ficticio. Imagen ilustrativa, no es el local.
+  </p>
+</section>
+
+<style>
+  .portada {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: minmax(9.5rem, 1fr) auto auto / minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    background-color: var(--color-verde);
+    color: var(--color-esmalte);
+  }
+
+  .portada__foto {
+    position: absolute;
+    z-index: -2;
+    inset: -12% 0 0;
+    width: 100%;
+    height: 112%;
+    object-fit: cover;
+    object-position: 57% 0;
+    transform-origin: 62% 70%;
+    animation: acercarse 2200ms var(--salida-suave) both;
+  }
+
+  @keyframes acercarse {
+    from {
+      transform: scale(1.08);
+    }
+  }
+
+  /* Oscurece el borde de arriba para que se lea el encabezado. */
+  .portada::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 9rem;
+    background-image: linear-gradient(rgb(9 18 13 / 0.86), rgb(9 18 13 / 0.6) 45%, transparent);
+  }
+
+  .portada__letrero {
+    grid-row: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 40rem;
+    padding: 0 var(--margen) var(--espacio-4);
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 8.8vw, 2.375rem);
+    line-height: 1.04;
+  }
+
+  .portada__letrero p {
+    max-width: 36ch;
+    margin-block: var(--espacio-3) 1.125rem;
+    color: #35564a;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .portada__aviso {
+    grid-row: 3;
+    padding: 0.625rem var(--margen);
+    background-color: var(--color-verde);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  @media (min-width: 48rem) and (orientation: landscape) {
+    .portada {
+      grid-template-rows: 1fr auto;
+      align-items: center;
+      min-height: max(100vh, 40rem);
+      min-height: max(100svh, 40rem);
+    }
+
+    /* La silla queda siempre a la derecha del letrero, con el apoyapiés libre. */
+    .portada__foto {
+      inset: 0;
+      height: 100%;
+      object-position: 0 100%;
+    }
+
+    .portada__letrero {
+      grid-row: 1;
+      justify-self: start;
+      width: auto;
+      max-width: none;
+      margin-inline-start: var(--lado);
+      padding: 5.5rem 0 var(--espacio-6);
+      inline-size: clamp(20rem, 36vw, 37rem);
+    }
+
+    h1 {
+      font-size: clamp(1.875rem, 3.75vw, 3.875rem);
+      line-height: 1.03;
+    }
+
+    .portada__letrero p {
+      margin-block: 1.25rem 1.75rem;
+      font-size: 1.15625rem;
+      line-height: 1.55;
+    }
+
+    .portada__aviso {
+      grid-row: 2;
+      padding: 0.75rem var(--lado);
+      font-size: 1rem;
+    }
+  }
+
+  /* También en el celular acostado, donde la portada es más alta que la pantalla. */
+  @media (min-width: 48rem) and (orientation: landscape) and (max-aspect-ratio: 3 / 2),
+    (min-width: 48rem) and (orientation: landscape) and (max-height: 39.99rem) {
+    .portada__foto {
+      object-position: 40% 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portada__foto {
+      animation: none;
+    }
+  }
+</style>
