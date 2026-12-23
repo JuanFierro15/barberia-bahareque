@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Response } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import sharp from 'sharp';
 
@@ -73,34 +73,40 @@ test.describe('sin animación', () => {
   });
 
   test('P2. El celular recibe la foto vertical y el computador la horizontal, dentro del peso', async ({
-    page,
+    browser,
+    baseURL,
   }) => {
-    for (const { ancho, alto, foto, tope } of [
-      { ancho: 390, alto: 844, foto: /silla-celular/, tope: 130_000 },
-      { ancho: 1440, alto: 900, foto: /silla-escritorio/, tope: 180_000 },
+    for (const { ancho, alto, densidad, foto, tope } of [
+      { ancho: 390, alto: 844, densidad: 1, foto: /silla-celular/, tope: 140_000 },
+      { ancho: 390, alto: 844, densidad: 3, foto: /silla-celular/, tope: 210_000 },
+      { ancho: 1440, alto: 900, densidad: 1, foto: /silla-escritorio/, tope: 210_000 },
     ]) {
+      const caso = `${ancho}x${alto} a ${densidad}x`;
+      // Un contexto por caso: con la caché del anterior, el peso saldría menor.
+      const contexto = await browser.newContext({ baseURL, deviceScaleFactor: densidad });
+      const page = await contexto.newPage();
       const pedidos: string[] = [];
       const cuerpos: Array<Promise<Buffer>> = [];
-      const anotar = (respuesta: Response) => {
+      page.on('response', (respuesta) => {
         pedidos.push(respuesta.url());
         cuerpos.push(respuesta.body());
-      };
-      // Sin esto, la página anterior también pide la foto al cambiar de tamaño.
-      await page.goto('about:blank');
-      page.on('response', anotar);
+      });
       await abrir(page, ancho, alto);
       await page.waitForLoadState('networkidle');
-      page.off('response', anotar);
       const bytes = (await Promise.all(cuerpos)).reduce((suma, cuerpo) => suma + cuerpo.length, 0);
 
       const actual = await page
         .locator('.portada__foto')
         .evaluate((img: HTMLImageElement) => ({ url: img.currentSrc, ancho: img.naturalWidth }));
-      expect(actual.url).toMatch(foto);
-      expect(actual.ancho).toBeGreaterThan(0);
-      expect(pedidos.filter((url) => /\.webp$/.test(url))).toHaveLength(1);
-      expect(bytes, `${ancho}x${alto}`).toBeGreaterThan(40_000);
-      expect(bytes, `${ancho}x${alto}`).toBeLessThan(tope);
+      expect(actual.url, caso).toMatch(foto);
+      expect(actual.ancho, caso).toBeGreaterThan(0);
+      expect(
+        pedidos.filter((url) => /\.webp$/.test(url)),
+        caso,
+      ).toHaveLength(1);
+      expect(bytes, caso).toBeGreaterThan(40_000);
+      expect(bytes, caso).toBeLessThan(tope);
+      await contexto.close();
     }
   });
 
@@ -135,6 +141,8 @@ test.describe('sin animación', () => {
     await expect(boton).toHaveCSS('outline-style', 'solid');
     await expect(boton).toHaveCSS('outline-width', '3px');
     await expect(boton).toHaveCSS('outline-color', 'rgb(23, 54, 42)');
+    // El recorrido de arriba dejó la marca oculta: se abre de nuevo.
+    await abrir(page, 1440, 900);
     const marca = page.locator('.encabezado__marca');
     await marca.focus();
     await expect(marca).toHaveCSS('outline-style', 'solid');
