@@ -1,12 +1,29 @@
 :root {
-  /* Colores */
-  --color-fondo: #ffffff;
-  --color-texto: #1f2937;
-  --color-texto-secundario: #4b5563;
-  --color-primario: #1d4ed8;
-  --color-acento: #b45309;
-  --color-error: #b91c1c;
-  --color-borde: #6b7280;
+  /* Colores por su uso: los leen también las páginas legales. */
+  --color-fondo: #fff5f8;
+  --color-texto: #3b0a1c;
+  --color-texto-secundario: #6e2540;
+  --color-primario: #8e1238;
+  --color-acento: #c81e4e;
+  --color-error: #b3123f;
+  --color-borde: #a34a68;
+
+  /* El local: pared, zócalo, filete y piso. */
+  --color-pared: #f792b4;
+  --color-zocalo: #c81e4e;
+  --color-filete: #ffffff;
+  --color-piso: #8e1238;
+  --color-vino: #3b0a1c;
+
+  /* Las sillas. La más oscura de cada par son las patas de atrás. */
+  --silla-azul: #1f4fd8;
+  --silla-azul-sombra: #1539a3;
+  --silla-verde: #0e8f4f;
+  --silla-verde-sombra: #096b3a;
+  --silla-amarilla: #ffc21f;
+  --silla-amarilla-sombra: #d99a00;
+  --silla-blanca: #ffffff;
+  --silla-blanca-sombra: #d9deee;
 
   /* Escala tipográfica */
   --texto-xs: 0.75rem;
@@ -18,8 +35,8 @@
   --texto-3xl: 1.875rem;
 
   /* Familias */
-  --fuente-titulos: 'Inter', system-ui, sans-serif;
-  --fuente-texto: 'Inter', system-ui, sans-serif;
+  --fuente-titulos: 'Paytone One', 'Arial Rounded MT Bold', sans-serif;
+  --fuente-texto: 'Nunito Sans', system-ui, sans-serif;
 
   /* Espaciados */
   --espacio-1: 0.25rem;
@@ -31,6 +48,11 @@
   --espacio-7: 3rem;
   --espacio-8: 4rem;
 
+  /* Margen lateral común a todas las secciones. */
+  --margen: clamp(1.25rem, 4.45vw, 4rem);
+  --ancho: 92rem;
+  --alto-encabezado: 3.5rem;
+
   /* Radios */
   --radio-sm: 0.25rem;
   --radio-md: 0.5rem;
@@ -39,4 +61,10 @@
   /* Sombras */
   --sombra-sm: 0 1px 2px rgb(0 0 0 / 0.08);
   --sombra-md: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+@media (min-width: 60rem) {
+  :root {
+    --alto-encabezado: 5.75rem;
+  }
 }

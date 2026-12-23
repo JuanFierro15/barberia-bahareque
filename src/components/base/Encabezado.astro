@@ -1,0 +1,55 @@
+---
+import { negocio } from '../../lib/negocio.ts';
+---
+
+<header class="encabezado">
+  <a class="encabezado__marca" href="/">{negocio.nombre}</a>
+  <nav class="encabezado__menu" aria-label="Secciones">
+    <a href="#servicios">Servicios</a>
+    <a href="#horario">Horario</a>
+    <a href="#donde-estamos">Dónde estamos</a>
+  </nav>
+</header>
+
+<style>
+  .encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--alto-encabezado);
+    padding-inline: max(var(--margen), (100vw - var(--ancho)) / 2);
+    background-color: var(--color-pared);
+  }
+
+  .encabezado a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-vino);
+    text-decoration: none;
+  }
+
+  .encabezado__marca {
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+  }
+
+  /* En el celular la página es corta y se recorre con el dedo. */
+  .encabezado__menu {
+    display: none;
+  }
+
+  @media (min-width: 60rem) {
+    .encabezado__menu {
+      display: flex;
+      gap: var(--espacio-6);
+      font-size: 1.0625rem;
+      font-weight: 800;
+    }
+
+    .encabezado__menu a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+    }
+  }
+</style>

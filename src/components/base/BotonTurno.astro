@@ -1,0 +1,69 @@
+---
+import { enlaceWhatsApp } from '../../lib/negocio.ts';
+
+const enlace = enlaceWhatsApp('Hola, quiero apartar un turno. ¿Cuántos hay antes?');
+---
+
+<a class="turno" href={enlace} target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 20l1.3-4A8 8 0 1 1 8.2 18.8z"></path>
+    <path d="M8.6 11.8h.01M12 11.8h.01M15.4 11.8h.01"></path>
+  </svg>
+  Apartar turno por WhatsApp
+</a>
+
+<style>
+  .turno {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espacio-3);
+    min-height: 3.5rem;
+    padding: var(--espacio-3) var(--espacio-4);
+    border-radius: 999px;
+    background-color: var(--color-vino);
+    color: var(--color-filete);
+    font-size: 1.125rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 180ms ease-out,
+      transform 180ms ease-out;
+  }
+
+  .turno:hover {
+    background-color: var(--color-piso);
+  }
+
+  .turno:active {
+    transform: scale(0.98);
+  }
+
+  .turno svg {
+    flex: none;
+    width: 1.35em;
+    height: 1.35em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 22rem) {
+    .turno {
+      gap: var(--espacio-2);
+      padding-inline: var(--espacio-2);
+      font-size: 1rem;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .turno {
+      min-height: 4rem;
+      padding-inline: 1.625rem;
+      font-size: 1.25rem;
+    }
+  }
+</style>

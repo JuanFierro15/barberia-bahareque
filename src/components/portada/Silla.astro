@@ -1,0 +1,61 @@
+---
+// Silla plástica de brazos. Lo que va sobre ella se dibuja en el slot, en las
+// mismas unidades: el asiento está en y=142 y el centro en x=100.
+interface Props {
+  color: 'azul' | 'verde' | 'amarilla' | 'blanca';
+}
+
+const { color } = Astro.props;
+---
+
+<svg
+  class="silla"
+  viewBox="0 0 200 272"
+  aria-hidden="true"
+  style={`--silla: var(--silla-${color}); --silla-sombra: var(--silla-${color}-sombra)`}
+>
+  <ellipse class="piso" cx="100" cy="260" rx="98" ry="9"></ellipse>
+  <path class="sombra" d="M44 160h18l-6 88H44zM138 160h18v88h-12z"></path>
+  <path
+    class="plastico"
+    fill-rule="evenodd"
+    d="M52 8Q100-6 148 8Q162 12 162 28L156 132H44L38 28Q38 12 52 8ZM64 34v68a6 6 0 0 0 12 0V34a6 6 0 0 0-12 0ZM84 34v68a6 6 0 0 0 12 0V34a6 6 0 0 0-12 0ZM104 34v68a6 6 0 0 0 12 0V34a6 6 0 0 0-12 0ZM124 34v68a6 6 0 0 0 12 0V34a6 6 0 0 0-12 0Z"
+  ></path>
+  <path class="sombra" d="M40 128H160L168 146H32Z"></path>
+  <path
+    class="plastico"
+    d="M34 142H166Q176 142 180 152L186 168Q188 178 176 178H24Q12 178 14 168L20 152Q24 142 34 142Z"
+  ></path>
+  <path class="plastico" d="M20 176H46L36 258H18ZM154 176H180L182 258H164Z"></path>
+  <path
+    class="brazos"
+    d="M42 74Q14 74 16 104L22 156M158 74Q186 74 184 104L178 156"
+  ></path>
+  <slot />
+</svg>
+
+<style>
+  .silla {
+    overflow: visible;
+  }
+
+  .plastico {
+    fill: var(--silla);
+  }
+
+  .sombra {
+    fill: var(--silla-sombra);
+  }
+
+  .piso {
+    fill: var(--color-vino);
+    opacity: 0.35;
+  }
+
+  .brazos {
+    fill: none;
+    stroke: var(--silla);
+    stroke-width: 15;
+    stroke-linecap: round;
+  }
+</style>

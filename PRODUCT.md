@@ -1,0 +1,94 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Astro estático, ya decidido por la plantilla de sitios de Pharos Dev.
+
+## Users
+
+- **Principal:** hombres de 18 a 45 años del barrio, muchos estudiantes y
+  empleados, que ya oyeron hablar de la barbería o pasan por el frente. Abren la
+  página en el celular y quieren un corte rápido y bien hecho antes del fin de
+  semana, sin perder la tarde esperando.
+- **Secundario:** papás que llevan a sus hijos el sábado.
+
+Lo que preguntan siempre: "¿cuánto vale el corte?" y "¿hay mucha gente?".
+
+## Product Purpose
+
+Barbería Bahareque corta pelo y arregla barba en Neiva. La página tiene éxito
+cuando el visitante escribe por WhatsApp para apartar su turno, sabiendo ya
+cuánto cuesta.
+
+## Positioning
+
+**El turno por WhatsApp con la fila dicha de antemano:** la persona escribe, le
+dicen cuántos hay antes y le apartan el turno. Se puede comprobar escribiendo.
+La página no se compara con otras barberías: no hay con qué probarlo.
+
+Lo que el visitante debe creer en los primeros segundos: "aquí no pierdo la
+tarde".
+
+## Operating Context
+
+- Local en Neiva (Huila), calle 00 # 00-00, barrio de ejemplo. No hay servicio a
+  domicilio ni ficha en Google Maps.
+- Martes a sábado de 9:00 a. m. a 7:30 p. m.; domingos de 9:00 a. m. a 1:00 p. m.;
+  lunes cerrado.
+- Tres barberos. La gente viene también a echar cuento.
+- El turno se aparta escribiendo al WhatsApp 300 000 0000; responde una persona.
+
+## Capabilities and Constraints
+
+| Servicio | Precio | Duración |
+|---|---|---|
+| Corte | $20.000 | 40 min |
+| Corte y barba | $32.000 | 60 min |
+| Barba | $15.000 | 25 min |
+| Corte de niño (hasta 10 años) | $18.000 | 40 min |
+| Cejas | $8.000 | 10 min |
+
+- La página no sabe cuánta gente hay: nunca muestra una fila en vivo ni promete
+  minutos de espera. Lo que muestre como ejemplo se rotula como ejemplo.
+- Sin formulario, sin pagos y sin reservas en línea.
+- **Negocio ficticio:** es una muestra de Pharos Dev. Lleva `noindex` y el aviso
+  "Sitio de muestra de Pharos Dev, negocio ficticio" en el pie.
+
+## Brand Commitments
+
+- Nombre: **Barbería Bahareque**. El bahareque es la pared de caña y barro de las
+  casas viejas de la región; el local fue una de ellas.
+- Sin logo ni colores: la marca la crea Pharos desde cero.
+- No puede verse como todas: nada de negro con dorado, calaveras ni textos en
+  inglés.
+- Referencia del dueño: la casa de la abuela, de paredes gruesas, fresca y con la
+  puerta abierta. Basta con que se sienta; no hay que dibujar la casa.
+- Voz: cercana, en tuteo, español de Colombia.
+
+## Evidence on Hand
+
+- Cuatro años de trabajo. Dos de los tres barberos tienen curso del SENA.
+- **No hay** reseñas, cifras de clientes ni fotos usables (las del celular salen
+  oscuras). No se inventan, y ninguna imagen se presenta como el local, el equipo
+  o sus cortes.
+
+## Product Principles
+
+1. **La fila se dice antes:** cada llamado a la acción lleva a saber cuántos hay y
+   a apartar el turno.
+2. **El precio está a la vista** antes de escribir.
+3. **Solo lo que se puede comprobar:** sin reseñas, minutos ni fotos ajenas
+   presentadas como propias.
+4. **De aquí, no de una plantilla:** se reconoce de Neiva y no se confunde con
+   otra barbería.
+
+## Accessibility & Inclusion
+
+Celulares de gama media, muchas veces al sol: contraste WCAG 2.1 AA, botones
+grandes y carga liviana.

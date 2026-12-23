@@ -93,7 +93,7 @@ test('N5. formatoPesos separa los miles con punto, sin espacio ni decimales', ()
   }
 });
 
-test('N6. La portada trae el título, la descripción, el h1, el párrafo y el enlace para apartar turno', async ({
+test('N6. La portada trae el título, la descripción, el h1, el párrafo y el botón para apartar turno', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -103,13 +103,12 @@ test('N6. La portada trae el título, la descripción, el h1, el párrafo y el e
     'content',
     'Barbería en Neiva: corte, barba, cejas y corte de niño. Escríbenos por WhatsApp, te decimos cuántos hay antes y te apartamos el turno.',
   );
-  // Los tres textos son todo lo que hay en main: nada de reseñas, esperas ni mapa.
-  await expect(page.locator('main > *')).toHaveText([
-    'Barbería en Neiva con turno por WhatsApp',
-    'Escríbenos, te decimos cuántos hay antes y te apartamos el turno.',
-    'Apartar turno por WhatsApp',
-  ]);
-  await expect(page.locator('main h1')).toHaveText('Barbería en Neiva con turno por WhatsApp');
+  await expect(page.locator('main h1')).toHaveText(
+    'En esta barbería de Neiva sabes cuántos hay antes',
+  );
+  await expect(page.locator('.portada__accion p')).toHaveText(
+    'La fila te la contamos por WhatsApp: escríbenos, te decimos cómo va y te apartamos la silla.',
+  );
 
   const enlace = page.getByRole('link', { name: 'Apartar turno por WhatsApp', exact: true });
   await expect(enlace).toHaveAttribute(

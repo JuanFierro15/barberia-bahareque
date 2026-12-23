@@ -16,6 +16,7 @@ body {
   min-height: 100vh;
   font-family: var(--fuente-texto);
   font-size: var(--texto-base);
+  font-weight: 600;
   line-height: 1.5;
   color: var(--color-texto);
   background-color: var(--color-fondo);
@@ -25,7 +26,9 @@ h1,
 h2,
 h3 {
   font-family: var(--fuente-titulos);
+  font-weight: 400;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 img,
@@ -36,11 +39,18 @@ svg {
 
 a {
   color: var(--color-primario);
+  text-underline-offset: 0.2em;
 }
 
+/* Sobre un fondo oscuro, la sección cambia --color-foco. */
 :focus-visible {
-  outline: 2px solid var(--color-acento);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-foco, var(--color-vino));
+  outline-offset: 3px;
+}
+
+::selection {
+  background-color: var(--color-vino);
+  color: var(--silla-amarilla);
 }
 
 .solo-lectores {

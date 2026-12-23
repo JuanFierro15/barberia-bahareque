@@ -3,13 +3,17 @@ node_modules/
 .cliente-simulado/
 dist/
 dist-pruebas/
-dist-formulario/
 dist-demo/
 dist-seo-*/
 .astro/
 test-results/
 playwright-report/
 .impeccable/config.local.json
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/*.cjs
+.impeccable/*.png
 .env
 .env.*
 !.env.example
@@ -17,5 +21,4 @@ servidor/privado/config.php
 servidor/privado/vigentes.json
 servidor/privado/vendor/
 .phpunit.result.cache
-tests/formulario/.generado/
 .phpunit.cache/

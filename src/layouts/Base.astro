@@ -1,8 +1,10 @@
 ---
-// Fuente servida desde el propio sitio. Para cambiarla por cliente, instala
-// otro paquete de @fontsource (por ejemplo `@fontsource/roboto`) y cambia
-// esta importación por la del nuevo paquete.
-import '@fontsource/inter';
+// Fuentes servidas desde el propio sitio: Paytone One en los títulos y Nunito
+// Sans en el texto.
+import '@fontsource/paytone-one/latin-400.css';
+import '@fontsource/nunito-sans/latin-600.css';
+import '@fontsource/nunito-sans/latin-800.css';
+import fuenteTitulos from '@fontsource/paytone-one/files/paytone-one-latin-400-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import { SITIO_DE_MUESTRA } from '../lib/negocio';
@@ -29,6 +31,7 @@ const jsonLdSeguro = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
+    <link rel="preload" as="font" type="font/woff2" href={fuenteTitulos} crossorigin />
     <meta name="description" content={descripcion} />
     {robots && <meta name="robots" content="noindex, nofollow" />}
     {!noindex && <link rel="canonical" href={canonical.href} />}

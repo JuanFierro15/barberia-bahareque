@@ -1,0 +1,268 @@
+---
+import BotonTurno from '../base/BotonTurno.astro';
+import { formatoPesos, servicios } from '../../lib/negocio.ts';
+import Silla from './Silla.astro';
+
+// En el celular la portada solo tiene sitio para dos precios; los cinco están
+// completos en la sección de servicios.
+const EN_CELULAR = ['corte', 'barba'];
+---
+
+<section class="portada">
+  <div class="portada__texto">
+    <h1>En esta barbería de Neiva sabes cuántos hay antes</h1>
+    <div class="portada__accion">
+      <p>La fila te la contamos por WhatsApp: escríbenos, te decimos cómo va y te apartamos la silla.</p>
+      <BotonTurno />
+    </div>
+  </div>
+
+  <div
+    class="fila"
+    role="img"
+    aria-label="Ilustración: tres sillas plásticas ocupadas con una gorra, un morral y un periódico, y una cuarta libre con un letrero que dice Tu turno."
+  >
+    <div class="fila__local">
+      <Silla color="azul">
+        <path fill="#132b7a" d="M60 140Q60 96 101 96Q142 96 142 140Z"></path>
+        <path fill="#0c1d57" d="M130 130Q176 128 182 146Q150 150 60 146V136Z"></path>
+        <circle cx="101" cy="96" r="5" fill="#fff"></circle>
+      </Silla>
+      <Silla color="verde">
+        <path fill="none" stroke="#0b4d2b" stroke-width="8" d="M84 62Q100 36 116 62"></path>
+        <rect x="56" y="56" width="88" height="98" rx="24" fill="#fff3d6"></rect>
+        <rect x="69" y="99" width="62" height="42" rx="10" fill="#f2b705"></rect>
+        <path stroke="#132b7a" stroke-width="5" d="M70 83H130"></path>
+      </Silla>
+      <Silla color="amarilla">
+        <g transform="rotate(-7 100 130)">
+          <rect x="42" y="106" width="116" height="42" rx="3" fill="#fffdf4"></rect>
+          <path stroke="#132b7a" stroke-width="6" d="M52 118H106M52 131H92"></path>
+          <rect x="118" y="113" width="31" height="26" fill="#c81e4e"></rect>
+        </g>
+      </Silla>
+      <Silla color="blanca">
+        <g class="letrero">
+          <path fill="none" stroke="#3b0a1c" stroke-width="3" d="M80 40L62 92M120 40L138 92"></path>
+          <rect x="22" y="88" width="156" height="54" rx="7" fill="#ffc21f"></rect>
+          <text x="100" y="125" text-anchor="middle">Tu turno</text>
+        </g>
+      </Silla>
+    </div>
+  </div>
+
+  <ul class="precios">
+    {
+      servicios.map(({ id, nombre, precio }) => (
+        <li class:list={{ 'precios__solo-ancho': !EN_CELULAR.includes(id) }}>
+          {nombre} <b>{formatoPesos(precio)}</b>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .portada {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: calc(100vh - var(--alto-encabezado));
+    min-height: calc(100svh - var(--alto-encabezado));
+    background-color: var(--color-pared);
+    color: var(--color-vino);
+  }
+
+  .portada__texto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 3svh, 1.75rem);
+    padding: clamp(0.25rem, 4svh - 1.4rem, 2rem) var(--margen) var(--espacio-4);
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 10.4vw, 4.5rem);
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+  }
+
+  .portada__accion {
+    display: grid;
+    gap: clamp(1rem, 3svh, 1.75rem);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  /* La fila mide su propio hueco: las sillas crecen con el alto que sobra, sin
+     pasarse del ancho. Unidades de respaldo para navegadores sin container
+     queries. */
+  .fila {
+    position: relative;
+    min-height: 41vw;
+    overflow: hidden;
+    container-type: size;
+  }
+
+  .fila__local {
+    --alto: 39.5vw;
+    --alto: clamp(39.5cqw, 94cqh, 43cqw);
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      to top,
+      var(--color-piso) calc(var(--alto) * 0.13),
+      var(--color-zocalo) calc(var(--alto) * 0.13) calc(var(--alto) * 0.68),
+      var(--color-filete) calc(var(--alto) * 0.68) calc(var(--alto) * 0.705),
+      transparent calc(var(--alto) * 0.705)
+    );
+  }
+
+  .fila__local :global(.silla) {
+    flex: none;
+    width: calc(var(--alto) * 0.7353);
+    max-width: none;
+    height: var(--alto);
+  }
+
+  /* Los brazos se tocan, como en una fila de verdad. */
+  .fila__local :global(.silla + .silla) {
+    margin-inline-start: calc(var(--alto) * -0.147);
+  }
+
+  .letrero {
+    transform: rotate(-4deg);
+    transform-origin: 100px 40px;
+    animation: mecer 1500ms cubic-bezier(0.22, 1, 0.36, 1) 250ms 1 backwards;
+  }
+
+  .letrero text {
+    font-family: var(--fuente-titulos);
+    font-size: 32px;
+    fill: var(--color-vino);
+  }
+
+  /* El letrero responde a la mano que va a apartar el turno. */
+  .portada:has(:global(.turno):is(:hover, :focus-visible)) .letrero {
+    animation-name: mecer-otra-vez;
+    animation-delay: 0ms;
+  }
+
+  @keyframes mecer {
+    0% {
+      transform: rotate(13deg);
+    }
+    30% {
+      transform: rotate(-13deg);
+    }
+    55% {
+      transform: rotate(3deg);
+    }
+    78% {
+      transform: rotate(-7deg);
+    }
+  }
+
+  @keyframes mecer-otra-vez {
+    25% {
+      transform: rotate(9deg);
+    }
+    50% {
+      transform: rotate(-11deg);
+    }
+    75% {
+      transform: rotate(0deg);
+    }
+  }
+
+  .precios {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-2) var(--espacio-4);
+    padding: var(--espacio-2) var(--margen) var(--espacio-4);
+    background-color: var(--color-piso);
+    color: var(--color-filete);
+    font-size: clamp(0.9375rem, 4.7vw, 1.0625rem);
+    font-weight: 800;
+    white-space: nowrap;
+    list-style: none;
+  }
+
+  .precios b {
+    margin-inline-start: 0.35em;
+    font-family: var(--fuente-titulos);
+    font-size: 1.25em;
+    font-weight: 400;
+  }
+
+  .precios__solo-ancho {
+    display: none;
+  }
+
+  @media (min-width: 30rem) {
+    .portada__accion {
+      justify-items: start;
+      max-width: 32rem;
+      font-size: 1.1875rem;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .portada__texto,
+    .fila__local,
+    .precios {
+      padding-inline: max(var(--margen), (100vw - var(--ancho)) / 2);
+    }
+
+    .portada__texto {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--espacio-7);
+      padding-block: var(--espacio-3) var(--espacio-5);
+    }
+
+    h1 {
+      max-width: 11em;
+      font-size: clamp(2.5rem, min(6.1vw, (100vw - 34rem) / 8.9, 10svh), 6rem);
+      line-height: 1;
+    }
+
+    .portada__accion {
+      align-content: space-between;
+      justify-items: end;
+      max-width: 24.5rem;
+      padding-block: var(--espacio-3) var(--espacio-2);
+      font-size: 1.25rem;
+    }
+
+    .fila {
+      min-height: 15rem;
+    }
+
+    .fila__local {
+      --alto: 24vw;
+      --alto: clamp(15rem, 98cqh, min(29cqw, 26.5rem));
+      justify-content: space-between;
+    }
+
+    .fila__local :global(.silla + .silla) {
+      margin-inline-start: 0;
+    }
+
+    .precios {
+      padding-block: var(--espacio-4) var(--espacio-5);
+      font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    }
+
+    .precios__solo-ancho {
+      display: list-item;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .letrero,
+    .portada:has(:global(.turno):is(:hover, :focus-visible)) .letrero {
+      animation: none;
+    }
+  }
+</style>
