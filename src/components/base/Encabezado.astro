@@ -1,0 +1,35 @@
+---
+import { negocio } from '../../lib/negocio.ts';
+---
+
+<header class="encabezado">
+  <a class="encabezado__marca" href="/" aria-label={`${negocio.nombre}, inicio`}>Bahareque</a>
+</header>
+
+<style>
+  /* Va sobre la foto de la portada, que lo oscurece por arriba. */
+  .encabezado {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(0.5rem, 1.4vw, 1.25rem) var(--lado);
+    --color-foco: var(--color-mostaza);
+  }
+
+  .encabezado a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-esmalte);
+    text-decoration: none;
+  }
+
+  .encabezado__marca {
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.5rem, 1.35rem + 0.5vw, 1.75rem);
+    letter-spacing: -0.015em;
+  }
+</style>

@@ -1,34 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
+import Encabezado from '../components/base/Encabezado.astro';
 import Pie from '../components/base/Pie.astro';
-import { enlaceWhatsApp } from '../lib/negocio.ts';
-
-const enlaceTurno = enlaceWhatsApp('Hola, quiero apartar un turno. ¿Cuántos hay antes?');
+import Portada from '../components/portada/Portada.astro';
 ---
 
 <Base
   titulo="Barbería en Neiva con turno por WhatsApp | Bahareque"
-  descripcion="Barbería en Neiva: corte, barba, cejas y corte de niño. Escríbenos por WhatsApp, te decimos cuántos hay antes y te apartamos el turno."
+  descripcion="Barbería en Neiva: corte, barba, cejas y corte de niño, con los precios a la vista. Pide tu turno por WhatsApp y te confirmamos la hora."
 >
+  <Encabezado />
   <main>
-    <h1>Barbería en Neiva con turno por WhatsApp</h1>
-    <p>Escríbenos, te decimos cuántos hay antes y te apartamos el turno.</p>
-    <a class="turno" href={enlaceTurno} target="_blank" rel="noopener">Apartar turno por WhatsApp</a>
+    <Portada />
   </main>
   <Pie />
 </Base>
-
-<style>
-  main {
-    display: grid;
-    justify-items: start;
-    gap: var(--espacio-4);
-    padding: var(--espacio-5) var(--espacio-4);
-  }
-
-  .turno {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
-</style>

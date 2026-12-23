@@ -93,7 +93,7 @@ test('N5. formatoPesos separa los miles con punto, sin espacio ni decimales', ()
   }
 });
 
-test('N6. La portada trae el título, la descripción, el h1, el párrafo y el enlace para apartar turno', async ({
+test('N6. La portada trae el título, la descripción, el h1, el párrafo y el botón para pedir turno', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -101,20 +101,17 @@ test('N6. La portada trae el título, la descripción, el h1, el párrafo y el e
   await expect(page).toHaveTitle('Barbería en Neiva con turno por WhatsApp | Bahareque');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'Barbería en Neiva: corte, barba, cejas y corte de niño. Escríbenos por WhatsApp, te decimos cuántos hay antes y te apartamos el turno.',
+    'Barbería en Neiva: corte, barba, cejas y corte de niño, con los precios a la vista. Pide tu turno por WhatsApp y te confirmamos la hora.',
   );
-  // Los tres textos son todo lo que hay en main: nada de reseñas, esperas ni mapa.
-  await expect(page.locator('main > *')).toHaveText([
-    'Barbería en Neiva con turno por WhatsApp',
-    'Escríbenos, te decimos cuántos hay antes y te apartamos el turno.',
-    'Apartar turno por WhatsApp',
-  ]);
-  await expect(page.locator('main h1')).toHaveText('Barbería en Neiva con turno por WhatsApp');
+  await expect(page.locator('main h1')).toHaveText('La barbería de Neiva donde nadie te afana');
+  await expect(page.locator('.portada__letrero p')).toHaveText(
+    'Siéntate, conversa o quédate en silencio. Escríbenos y te apartamos el turno.',
+  );
 
-  const enlace = page.getByRole('link', { name: 'Apartar turno por WhatsApp', exact: true });
+  const enlace = page.getByRole('link', { name: 'Pedir turno por WhatsApp', exact: true });
   await expect(enlace).toHaveAttribute(
     'href',
-    'https://wa.me/573000000000?text=Hola%2C%20quiero%20apartar%20un%20turno.%20%C2%BFCu%C3%A1ntos%20hay%20antes%3F',
+    'https://wa.me/573000000000?text=Hola%2C%20quiero%20pedir%20un%20turno.',
   );
   await expect(enlace).toHaveAttribute('target', '_blank');
   await expect(enlace).toHaveAttribute('rel', 'noopener');

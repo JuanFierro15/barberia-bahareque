@@ -23,7 +23,6 @@
   color: var(--color-primario);
   font-family: var(--fuente-titulos);
   font-size: var(--texto-lg);
-  font-weight: 700;
   text-decoration: none;
 }
 

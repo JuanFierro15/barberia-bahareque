@@ -1,12 +1,19 @@
 :root {
-  /* Colores */
-  --color-fondo: #ffffff;
-  --color-texto: #1f2937;
-  --color-texto-secundario: #4b5563;
-  --color-primario: #1d4ed8;
-  --color-acento: #b45309;
-  --color-error: #b91c1c;
-  --color-borde: #6b7280;
+  /* Colores por su uso: los leen también las páginas legales. */
+  --color-fondo: #f5f6f1;
+  --color-texto: #17362a;
+  --color-texto-secundario: #48655a;
+  --color-primario: #17362a;
+  --color-acento: #a3431f;
+  --color-error: #a3431f;
+  --color-borde: #8ba596;
+
+  /* Sacados de la silla y del piso de baldosa. */
+  --color-verde: #17362a;
+  --color-hondo: #0f261d;
+  --color-esmalte: #f5f6f1;
+  --color-teja: #a3431f;
+  --color-mostaza: #e0b04a;
 
   /* Escala tipográfica */
   --texto-xs: 0.75rem;
@@ -18,8 +25,8 @@
   --texto-3xl: 1.875rem;
 
   /* Familias */
-  --fuente-titulos: 'Inter', system-ui, sans-serif;
-  --fuente-texto: 'Inter', system-ui, sans-serif;
+  --fuente-titulos: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --fuente-texto: 'Figtree Variable', system-ui, sans-serif;
 
   /* Espaciados */
   --espacio-1: 0.25rem;
@@ -31,6 +38,11 @@
   --espacio-7: 3rem;
   --espacio-8: 4rem;
 
+  /* Margen lateral común a todas las secciones. */
+  --margen: clamp(1.25rem, 4.2vw, 4rem);
+  --ancho: 108rem;
+  --lado: max(var(--margen), (100vw - var(--ancho)) / 2);
+
   /* Radios */
   --radio-sm: 0.25rem;
   --radio-md: 0.5rem;
@@ -39,4 +51,6 @@
   /* Sombras */
   --sombra-sm: 0 1px 2px rgb(0 0 0 / 0.08);
   --sombra-md: 0 4px 12px rgb(0 0 0 / 0.12);
+
+  --salida-suave: cubic-bezier(0.16, 1, 0.3, 1);
 }

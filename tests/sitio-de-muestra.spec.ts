@@ -103,11 +103,11 @@ test('M2. Sin SITIO_DEMO ni SITIO_PRUEBAS, un error de SEO detiene el build y no
     expect(publicadas).toContain('index.html');
     expect(Number(revisadas![1])).toBe(publicadas.length);
 
-    const portada = path.join(copia, 'src', 'pages', 'index.astro');
+    const portada = path.join(copia, 'src', 'components', 'portada', 'Portada.astro');
     const original = readFileSync(portada, 'utf8');
-    const h1 = '<h1>Barbería en Neiva con turno por WhatsApp</h1>';
+    const h1 = '<h1>La barbería de Neiva donde nadie te afana</h1>';
     expect(original).toContain(h1);
-    writeFileSync(portada, original.replace(h1, '<h1>Barbería con turno por WhatsApp</h1>'));
+    writeFileSync(portada, original.replace(h1, '<h1>La barbería donde nadie te afana</h1>'));
     const sinCiudad = compilar(copia, 'dist');
     expect(sinCiudad.estado, sinCiudad.salida).not.toBe(0);
     expect(sinCiudad.salida).toMatch(/^\/: R3 \(.*la ciudad "Neiva"/m);
