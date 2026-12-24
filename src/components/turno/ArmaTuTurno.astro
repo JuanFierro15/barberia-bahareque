@@ -126,6 +126,8 @@ const [jornada] = jornadas;
   /** Vuelve a dibujar el subrayado de una palabra, de izquierda a derecha. */
   function subrayar(palabra: HTMLSelectElement) {
     if (quieto.matches) return;
+    // Con dos cambios seguidos, la anterior dejaría leído un ancho a medias.
+    for (const animacion of palabra.getAnimations()) animacion.cancel();
     const { backgroundSize } = getComputedStyle(palabra);
     palabra.animate(
       { backgroundSize: [backgroundSize.replace('100%', '0%'), backgroundSize] },
