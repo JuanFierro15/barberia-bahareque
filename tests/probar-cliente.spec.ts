@@ -1303,6 +1303,7 @@ async function probarSenal(senal: 'SIGINT' | 'SIGTERM', codigoEsperado: number):
     expect(existsSync(marcadorVivo)).toBe(false);
   } finally {
     process.exit = exitOriginal;
+    for (const ajeno of ajenos) process.on(senal, ajeno);
     if (envInicio === undefined) delete process.env.FAKE_CLI_MARCADOR_INICIO;
     else process.env.FAKE_CLI_MARCADOR_INICIO = envInicio;
     if (envVivo === undefined) delete process.env.FAKE_CLI_MARCADOR_VIVO;
@@ -1313,7 +1314,6 @@ async function probarSenal(senal: 'SIGINT' | 'SIGTERM', codigoEsperado: number):
         new Promise((resolve) => setTimeout(resolve, 4000)),
       ]);
     }
-    for (const ajeno of ajenos) process.on(senal, ajeno);
     if (existsSync(copia)) modulo.borrarCopia(repo);
   }
 }

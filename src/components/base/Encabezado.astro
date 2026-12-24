@@ -1,14 +1,22 @@
 ---
 import { negocio } from '../../lib/negocio.ts';
 
+interface Props {
+  /** Pone un velo detrás del menú: solo donde el encabezado va sobre una foto. */
+  sobreFoto?: boolean;
+}
+
+const { sobreFoto = false } = Astro.props;
+
 const secciones = [
   { href: '/#precios', texto: 'Precios' },
+  { href: '/#arma-tu-turno', texto: 'Arma tu turno', soloAncho: true },
   { href: '/#horario', texto: 'Horario' },
   { href: '/#donde-estamos', texto: 'Dónde estamos', soloAncho: true },
 ];
 ---
 
-<header class="encabezado">
+<header class:list={['encabezado', sobreFoto && 'encabezado--foto']}>
   <a class="encabezado__marca" href="/" aria-label={`${negocio.nombre}, inicio`}>Bahareque</a>
   <nav class="encabezado__menu" aria-label="Secciones">
     {
@@ -64,6 +72,21 @@ const secciones = [
   @media (max-width: 47.99rem) {
     .encabezado .encabezado__solo-ancho {
       display: none;
+    }
+  }
+
+  /* Con cuatro enlaces el menú llega a la parte clara de la foto: un velo, solo de su lado. */
+  @media (min-width: 48rem) {
+    .encabezado--foto::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 auto auto;
+      width: min(100%, var(--lado) + 38rem);
+      height: 8rem;
+      background-image: linear-gradient(rgb(9 18 13 / 0.35) 50%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 30%);
+      pointer-events: none;
     }
   }
 

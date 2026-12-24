@@ -178,13 +178,13 @@ function textosConProblemas(page: Page): Promise<string[]> {
 test.describe('sin animación', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('S1. La página trae portada, precios, horario y dónde estamos, en orden y con sus textos', async ({
+  test('S1. La página trae portada, precios, arma tu turno, horario y dónde estamos, en orden y con sus textos', async ({
     page,
   }) => {
     await abrir(page, 1440, 900);
     expect(
       await page.locator('main > section').evaluateAll((nodos) => nodos.map((n) => n.id || n.className)),
-    ).toEqual([expect.stringMatching(/^portada/), 'precios', 'horario', 'donde-estamos']);
+    ).toEqual([expect.stringMatching(/^portada/), 'precios', 'arma-tu-turno', 'horario', 'donde-estamos']);
 
     const precios = page.getByRole('region', { name: 'Precios a la vista', exact: true });
     await expect(precios.locator('h2 + p')).toHaveText(
@@ -274,7 +274,7 @@ test.describe('sin animación', () => {
     for (const ruta of ['/', '/no-existe']) {
       for (const [ancho, enlaces] of [
         [767, ['Precios', 'Horario']],
-        [768, ['Precios', 'Horario', 'Dónde estamos']],
+        [768, ['Precios', 'Arma tu turno', 'Horario', 'Dónde estamos']],
       ] as const) {
         await page.setViewportSize({ width: ancho, height: 900 });
         await page.goto(ruta);
@@ -282,6 +282,7 @@ test.describe('sin animación', () => {
       }
       for (const [texto, id] of [
         ['Precios', 'precios'],
+        ['Arma tu turno', 'arma-tu-turno'],
         ['Horario', 'horario'],
         ['Dónde estamos', 'donde-estamos'],
       ]) {
@@ -309,6 +310,14 @@ test.describe('sin animación', () => {
         await page.addStyleTag({ content: ESPACIADO });
         expect(await textosConProblemas(page), `${pantalla} con espaciado`).toEqual([]);
       }
+    }
+  });
+
+  test('S22. Con la letra del equipo al doble la página no se desborda en el celular', async ({ page }) => {
+    for (const ancho of [360, 390]) {
+      await abrir(page, ancho, 800);
+      await page.addStyleTag({ content: 'html { font-size: 32px !important; }' });
+      expect(await textosConProblemas(page), `${ancho}`).toEqual([]);
     }
   });
 
@@ -504,7 +513,7 @@ test.describe('sin animación', () => {
     page,
   }) => {
     for (const [ruta, niveles] of [
-      ['/', ['H1', 'H2', 'H2', 'H2']],
+      ['/', ['H1', 'H2', 'H2', 'H2', 'H2']],
       ['/no-existe', ['H1']],
     ] as const) {
       for (const ancho of [320, 1440]) {
@@ -528,6 +537,7 @@ test.describe('sin animación', () => {
       ['.encabezado nav a >> nth=0', mostaza],
       ['#precios li a >> nth=0', mostaza],
       ['#precios li a >> nth=4', mostaza],
+      ['#arma-tu-turno .arma__envio .turno', verde],
       ['#horario .turno', verde],
       ['#donde-estamos .ubicacion__texto a', verde],
       ['.pie__enlace >> nth=0', mostaza],
@@ -764,12 +774,20 @@ test('S15. Sin soporte de animation-timeline las líneas se ven completas y la f
   await expect(page.locator('#precios img')).toHaveCSS('animation-name', 'none');
 });
 
-test('S16. La portada y la 404 no traen JavaScript ni promesas que la barbería no puede cumplir', async ({
+test('S16. La portada solo trae el script de Arma tu turno, la 404 ninguno, y no hay promesas que la barbería no puede cumplir', async ({
   page,
 }) => {
   for (const ruta of ['/', '/no-existe']) {
     await page.goto(ruta);
-    await expect(page.locator('script, iframe')).toHaveCount(0);
+    const scripts = page.locator('script');
+    if (ruta === '/') {
+      await expect(scripts).toHaveCount(1);
+      await expect(scripts).toHaveAttribute('src', /^\/_astro\/ArmaTuTurno\.[^/]+\.js$/);
+      await expect(scripts).toHaveText('');
+    } else {
+      await expect(scripts).toHaveCount(0);
+    }
+    await expect(page.locator('iframe')).toHaveCount(0);
     expect(await page.locator('body').innerText()).not.toMatch(
       /abierto ahora|cerrado ahora|en espera|sin fila|sin hacer fila|reseñas|calificaci/i,
     );

@@ -81,6 +81,7 @@ const foto = await getImage({
   }
 
   ul {
+    container-type: inline-size;
     margin-block-start: clamp(1.25rem, 2.6vw, 2.25rem);
     padding: 0;
     list-style: none;
@@ -123,6 +124,21 @@ const foto = await getImage({
   .precio__puntos {
     border-block-end: 3px dotted var(--color-puntos);
     transition: border-color 200ms ease-out;
+  }
+
+  /* Con la letra del equipo muy agrandada, el precio baja a su propio renglón. */
+  @container (max-width: 14rem) {
+    .precio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .precio__puntos {
+      display: none;
+    }
+
+    .precio__valor {
+      grid-row: 3;
+    }
   }
 
   .precio:is(:hover, :focus-visible) {
