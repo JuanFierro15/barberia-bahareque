@@ -583,6 +583,32 @@ test('T16. Al cambiar una palabra se redibuja su subrayado, y nada con movimient
   }
 });
 
+test('T20. Dos cambios seguidos de la misma palabra redibujan el subrayado desde cero', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(partes(page).dia).toBeVisible();
+  const anchos = await page.evaluate(() => {
+    const lista = document.querySelector<HTMLSelectElement>('#turno-dia')!;
+    const cambiar = (valor: string) => {
+      lista.value = valor;
+      lista.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    cambiar('miércoles');
+    // A mitad de camino, el ancho que se lee ya no es 100 %.
+    for (const animacion of lista.getAnimations()) animacion.currentTime = 60;
+    cambiar('jueves');
+    return lista
+      .getAnimations()
+      .map((animacion) =>
+        (animacion.effect as KeyframeEffect)
+          .getKeyframes()
+          .map(({ backgroundSize }) => String(backgroundSize).split(' ')[0]),
+      );
+  });
+  expect(anchos).toEqual([['0%', '100%']]);
+});
+
 test('T17. Si cambia el horario en negocio.ts, cambian los días, las jornadas y el aviso', () => {
   test.setTimeout(120_000);
   const base = path.join(process.cwd(), 'test-results');

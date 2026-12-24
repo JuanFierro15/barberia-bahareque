@@ -1,8 +1,9 @@
 ---
 import { getImage } from 'astro:assets';
+import BotonTurno from '../base/BotonTurno.astro';
 import Letrero from '../base/Letrero.astro';
 import muro from '../../assets/fotos/muro.jpg';
-import { enlaceWhatsApp, MENSAJE_TURNO, negocio } from '../../lib/negocio.ts';
+import { negocio } from '../../lib/negocio.ts';
 
 // El recorte vertical conserva el alto completo: el zócalo sigue al 80 %.
 const RECORTE = { width: 990, height: 1238 };
@@ -59,9 +60,8 @@ const barrio = resto.join(',').trim();
     <div class="ubicacion__texto">
       <p>Somos tres barberos y atendemos en el local, no a domicilio.</p>
       <p>Bahareque es la pared de caña y barro de las casas viejas de la región.</p>
-      <a href={enlaceWhatsApp(MENSAJE_TURNO)} target="_blank" rel="noopener">
-        WhatsApp {negocio.whatsappVisible}
-      </a>
+      <p class="ubicacion__numero">WhatsApp {negocio.whatsappVisible}</p>
+      <BotonTurno />
     </div>
   </div>
 
@@ -145,17 +145,9 @@ const barrio = resto.join(',').trim();
     text-wrap: balance;
   }
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    color: inherit;
+  .ubicacion__numero {
     font-weight: 650;
-    text-decoration-thickness: 2px;
-  }
-
-  a:hover {
-    text-decoration-thickness: 4px;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   /* Aquí va el recorte vertical: 100vw * 1238 / 990 * 0.2 = 25vw. */

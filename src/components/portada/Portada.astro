@@ -34,7 +34,7 @@ const [fotoCelular, fotoEscritorio] = await Promise.all([
 
   <div class="portada__letrero">
     <Letrero>
-      <h1>La barbería de Neiva donde nadie te afana</h1>
+      <h1>La barbería de&nbsp;Neiva donde nadie te afana</h1>
       <p>Siéntate, conversa o quédate en silencio. Escríbenos y te apartamos el turno.</p>
       <BotonTurno />
     </Letrero>
@@ -105,6 +105,7 @@ const [fotoCelular, fotoEscritorio] = await Promise.all([
     color: #35564a;
     font-size: 1.0625rem;
     line-height: 1.45;
+    text-wrap: balance;
   }
 
   .portada__aviso {
@@ -113,6 +114,38 @@ const [fotoCelular, fotoEscritorio] = await Promise.all([
     background-color: var(--color-verde);
     font-size: 0.9375rem;
     line-height: 1.35;
+  }
+
+  /* En un celular bajito el letrero se aprieta para que se vea la silla. */
+  @media (max-width: 47.99rem) and (max-height: 43.75rem) {
+    .portada__foto {
+      inset-block-start: -18%;
+      height: 118%;
+    }
+
+    /* La lámpara queda detrás del menú. */
+    .portada::before {
+      background-image: linear-gradient(rgb(9 18 13 / 0.9), rgb(9 18 13 / 0.72) 45%, transparent);
+    }
+
+    .portada__letrero {
+      padding-block-end: var(--espacio-3);
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 7.6vw, 1.875rem);
+    }
+
+    .portada__letrero p {
+      margin-block: var(--espacio-2) var(--espacio-3);
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .portada__aviso {
+      padding-block: var(--espacio-2);
+      font-size: var(--texto-sm);
+    }
   }
 
   @media (min-width: 48rem) and (orientation: landscape) {
