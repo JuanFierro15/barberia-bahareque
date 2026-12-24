@@ -653,7 +653,7 @@ test.describe('sin animación', () => {
   test('S19. En pantallas angostas el menú no se pega a la marca ni se come el margen', async ({
     page,
   }) => {
-    for (const ancho of [320, 336, 360, 390]) {
+    for (const ancho of [320, 336, 344, 360, 390]) {
       await abrir(page, ancho, 640);
       for (const espaciado of [false, true]) {
         const pantalla = `${ancho}${espaciado ? ' con espaciado' : ''}`;

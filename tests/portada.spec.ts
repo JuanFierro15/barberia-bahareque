@@ -174,11 +174,18 @@ test.describe('sin animación', () => {
     await expect(boton).toHaveCSS('outline-style', 'solid');
     await expect(boton).toHaveCSS('outline-width', '3px');
     await expect(boton).toHaveCSS('outline-color', 'rgb(23, 54, 42)');
+    // El recorrido de arriba dejó la marca oculta: se abre de nuevo.
+    await abrir(page, 1440, 900);
+    const marca = page.locator('.encabezado__marca');
+    await marca.focus();
+    await expect(marca).toHaveCSS('outline-style', 'solid');
+    await expect(marca).toHaveCSS('outline-color', 'rgb(224, 176, 74)');
   });
 
-  test('P4. Con movimiento reducido la foto no se mueve', async ({ page }) => {
+  test('P4. Con movimiento reducido no se mueven la foto ni el botón', async ({ page }) => {
     await abrir(page, 1440, 900);
     await expect(page.locator('.portada__foto')).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('.portada .turno')).toHaveCSS('transition-duration', '0s');
   });
 });
 

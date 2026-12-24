@@ -158,9 +158,18 @@ const [fotoCelular, fotoEscritorio] = await Promise.all([
     }
   }
 
-  @media (min-width: 48rem) and (orientation: landscape) and (max-aspect-ratio: 3 / 2) {
+  /* También en el celular acostado, donde la portada es más alta que la pantalla. */
+  @media (min-width: 48rem) and (orientation: landscape) and (max-aspect-ratio: 3 / 2),
+    (min-width: 48rem) and (orientation: landscape) and (max-height: 39.99rem) {
     .portada__foto {
       object-position: 40% 100%;
+    }
+  }
+
+  /* Acostado, el respaldo claro de la silla sube hasta el menú. */
+  @media (min-width: 48rem) and (orientation: landscape) and (max-height: 39.99rem) {
+    .portada::before {
+      background-image: linear-gradient(rgb(9 18 13 / 0.88), rgb(9 18 13 / 0.76) 45%, transparent);
     }
   }
 
