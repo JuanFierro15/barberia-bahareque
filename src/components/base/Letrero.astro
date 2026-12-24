@@ -30,6 +30,8 @@ const { tono = 'esmalte' } = Astro.props;
     padding: clamp(1.125rem, 5.4vw, 1.5rem) clamp(1rem, 4.6vw, 1.25rem);
     border: 3px solid var(--color-verde);
     border-radius: 0.75rem;
+    /* Con la letra del equipo muy agrandada, una palabra larga se parte y no se sale. */
+    overflow-wrap: break-word;
   }
 
   .letrero--placa {

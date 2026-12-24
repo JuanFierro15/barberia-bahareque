@@ -313,6 +313,14 @@ test.describe('sin animación', () => {
     }
   });
 
+  test('S22. Con la letra del equipo al doble la página no se desborda en el celular', async ({ page }) => {
+    for (const ancho of [360, 390]) {
+      await abrir(page, ancho, 800);
+      await page.addStyleTag({ content: 'html { font-size: 32px !important; }' });
+      expect(await textosConProblemas(page), `${ancho}`).toEqual([]);
+    }
+  });
+
   test('S6. La placa y los textos quedan sobre el muro, nunca sobre el zócalo', async ({ page }) => {
     test.setTimeout(90_000);
     for (const [ancho, alto] of PANTALLAS) {
@@ -623,7 +631,7 @@ test.describe('sin animación', () => {
       expect(moviles, ruta).toEqual([]);
     }
     await page.goto('/');
-    for (const selector of ['.precio', '.precio__minutos', '.precio__puntos']) {
+    for (const selector of ['.precio', '.precio__minutos', '.precio__puntos', '.encabezado a']) {
       await expect(page.locator(selector).first()).toHaveCSS('transition-duration', '0s');
     }
   });
@@ -786,7 +794,7 @@ test('S16. La portada solo trae el script de Arma tu turno, la 404 ninguno, y no
   }
 });
 
-test('S17. La 404 trae el menú, el letrero con sus textos, la vuelta al inicio y el pie', async ({
+test('S17. La 404 trae el letrero con sus textos, la vuelta al inicio y el pie', async ({
   page,
 }) => {
   expect((await page.goto('/no-existe'))?.status()).toBe(404);

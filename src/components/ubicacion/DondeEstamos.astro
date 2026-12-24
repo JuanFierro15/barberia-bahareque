@@ -158,6 +158,13 @@ const barrio = resto.join(',').trim();
     text-decoration-thickness: 4px;
   }
 
+  /* Aquí va el recorte vertical: 100vw * 1238 / 990 * 0.2 = 25vw. */
+  @media (max-width: 30rem) {
+    .ubicacion {
+      grid-template-rows: 4fr minmax(25vw, 1fr);
+    }
+  }
+
   @media (min-width: 48rem) {
     img {
       object-position: 60% 100%;
