@@ -123,6 +123,11 @@ const [fotoCelular, fotoEscritorio] = await Promise.all([
       height: 118%;
     }
 
+    /* La lámpara queda detrás del menú. */
+    .portada::before {
+      background-image: linear-gradient(rgb(9 18 13 / 0.9), rgb(9 18 13 / 0.72) 45%, transparent);
+    }
+
     .portada__letrero {
       padding-block-end: var(--espacio-3);
     }
