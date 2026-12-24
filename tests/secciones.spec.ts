@@ -803,16 +803,19 @@ test('S15. Sin soporte de animation-timeline las líneas se ven completas y la f
   await expect(page.locator('#precios img')).toHaveCSS('animation-name', 'none');
 });
 
-test('S16. La portada solo trae el script de Arma tu turno, la 404 ninguno, y no hay promesas que la barbería no puede cumplir', async ({
+test('S16. La portada solo trae el JSON-LD y el script de Arma tu turno, la 404 ninguno, y no hay promesas que la barbería no puede cumplir', async ({
   page,
 }) => {
   for (const ruta of ['/', '/no-existe']) {
     await page.goto(ruta);
     const scripts = page.locator('script');
     if (ruta === '/') {
-      await expect(scripts).toHaveCount(1);
-      await expect(scripts).toHaveAttribute('src', /^\/_astro\/ArmaTuTurno\.[^/]+\.js$/);
-      await expect(scripts).toHaveText('');
+      await expect(scripts).toHaveCount(2);
+      await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+      const turno = page.locator('script:not([type="application/ld+json"])');
+      await expect(turno).toHaveCount(1);
+      await expect(turno).toHaveAttribute('src', /^\/_astro\/ArmaTuTurno\.[^/]+\.js$/);
+      await expect(turno).toHaveText('');
     } else {
       await expect(scripts).toHaveCount(0);
     }

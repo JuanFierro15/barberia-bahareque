@@ -400,7 +400,9 @@ test('T13. Funciona con la CSP publicada, sin scripts en línea ni atributos on*
   expect(await page.evaluate(() => (window as unknown as { faltas: string[] }).faltas)).toEqual([]);
 
   const html = await respuesta!.text();
+  // El JSON-LD va en línea, pero son datos: el navegador no lo ejecuta.
   expect(html.match(/<script\b[^>]*>[^<]*/g)).toEqual([
+    expect.stringMatching(/^<script type="application\/ld\+json">\{[^<]*\}$/),
     expect.stringMatching(/^<script type="module" src="\/_astro\/[^"/]+\.js">$/),
   ]);
   expect(html).not.toMatch(/<[^>]*\son[a-z]+\s*=/i);

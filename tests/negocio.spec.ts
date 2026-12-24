@@ -136,6 +136,16 @@ test('N7. El pie de la portada y de cada página legal muestra una vez el aviso 
   }
 });
 
+test('N13. Los textos legales no hablan de un formulario que el sitio no tiene', () => {
+  for (const documento of ['aviso-privacidad', 'cookies', 'datos-personales', 'reembolso', 'terminos']) {
+    const texto = readFileSync(path.resolve('src/content/legal', documento, 'v1.md'), 'utf8')
+      .replace(/\s+/g, ' ')
+      .replaceAll('Este sitio no tiene formulario', '');
+    expect(texto.length, documento).toBeGreaterThan(200);
+    expect(texto, documento).not.toMatch(/formulario|marcas la casilla|encargados? del tratamiento/i);
+  }
+});
+
 test('N8. Ninguna página publicada trae un formulario ni queda su componente', () => {
   const paginas = readdirSync(DIST, { recursive: true, encoding: 'utf8' }).filter((archivo) =>
     archivo.endsWith('.html'),

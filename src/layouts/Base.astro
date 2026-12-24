@@ -6,13 +6,21 @@ import '@fontsource-variable/figtree/wght.css';
 import fuenteTitulos from '@fontsource/young-serif/files/young-serif-latin-400-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/base.css';
-import { SITIO_DE_MUESTRA } from '../lib/negocio';
+import { negocio, SITIO_DE_MUESTRA } from '../lib/negocio';
 import { esDemo } from '../lib/sitio';
+
+/** Imagen que sale al compartir el enlace, con sus medidas reales en px. */
+interface ImagenRedes {
+  ruta: string;
+  ancho: number;
+  alto: number;
+  alt: string;
+}
 
 interface Props {
   titulo: string;
   descripcion: string;
-  imagen?: string;
+  imagen?: ImagenRedes;
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
 }
@@ -20,7 +28,7 @@ interface Props {
 const { titulo, descripcion, imagen, jsonLd, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const robots = esDemo || SITIO_DE_MUESTRA || noindex;
-const imagenAbsoluta = imagen ? new URL(imagen, Astro.site).href : null;
+const imagenAbsoluta = imagen ? new URL(imagen.ruta, Astro.site).href : null;
 const jsonLdSeguro = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 ---
 
@@ -30,6 +38,10 @@ const jsonLdSeguro = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
+    <link rel="icon" type="image/png" sizes="96x96" href="/icono.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icono-apple.png" />
+    {/* El verde de --color-primario: una etiqueta meta no lee las variables de CSS. */}
+    <meta name="theme-color" content="#17362a" />
     <link rel="preload" as="font" type="font/woff2" href={fuenteTitulos} crossorigin />
     <meta name="description" content={descripcion} />
     {robots && <meta name="robots" content="noindex, nofollow" />}
@@ -39,8 +51,18 @@ const jsonLdSeguro = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : 
     {!noindex && <meta property="og:url" content={canonical.href} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />
-    {imagenAbsoluta && <meta property="og:image" content={imagenAbsoluta} />}
-    <meta name="twitter:card" content={imagenAbsoluta ? 'summary_large_image' : 'summary'} />
+    <meta property="og:site_name" content={negocio.nombre} />
+    {
+      imagen && (
+        <>
+          <meta property="og:image" content={imagenAbsoluta} />
+          <meta property="og:image:width" content={String(imagen.ancho)} />
+          <meta property="og:image:height" content={String(imagen.alto)} />
+          <meta property="og:image:alt" content={imagen.alt} />
+        </>
+      )
+    }
+    <meta name="twitter:card" content={imagen ? 'summary_large_image' : 'summary'} />
     {jsonLdSeguro && <script type="application/ld+json" set:html={jsonLdSeguro} />}
   </head>
   <body>

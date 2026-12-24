@@ -2007,7 +2007,7 @@ test('36. Las descripciones legales son las de la plantilla y cada página las p
     reembolso:
       'Te explicamos cuándo puedes ejercer el derecho de retracto, cómo pedir un reembolso y qué pasa si cancelas una compra o un servicio.',
     'aviso-privacidad':
-      'Aviso breve que resume quién trata tus datos personales cuando envías el formulario de contacto, para qué los usa y cómo puedes ejercer tus derechos.',
+      'Aviso breve que resume quién trata tus datos personales cuando nos escribes o nos llamas, para qué los usa y cómo puedes ejercer tus derechos.',
   };
   expect(DESCRIPCIONES_LEGALES).toEqual(esperadas);
   for (const pagina of paginasDelSitio()) {
