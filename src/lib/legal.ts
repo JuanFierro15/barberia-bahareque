@@ -37,7 +37,7 @@ export const DESCRIPCIONES_LEGALES: Record<DocumentoLegal, string> = {
   reembolso:
     'Te explicamos cuándo puedes ejercer el derecho de retracto, cómo pedir un reembolso y qué pasa si cancelas una compra o un servicio.',
   'aviso-privacidad':
-    'Aviso breve que resume quién trata tus datos personales cuando envías el formulario de contacto, para qué los usa y cómo puedes ejercer tus derechos.',
+    'Aviso breve que resume quién trata tus datos personales cuando nos escribes o nos llamas, para qué los usa y cómo puedes ejercer tus derechos.',
 };
 
 export function descripcionLegal(documento: DocumentoLegal): string {
@@ -206,7 +206,7 @@ export function versionesAnteriores<T extends VersionConFecha>(
  * rutas de src/pages/legal/** y el freno del build final, así que el freno
  * revisa exactamente lo que se publica. Los documentos con página publican la
  * vigente y las anteriores ya en vigor; los demás (el aviso de privacidad,
- * que va debajo del formulario), solo la vigente.
+ * que es el texto corto), solo la vigente.
  */
 export function versionesPublicadas<T extends VersionConFecha>(
   documento: DocumentoLegal | string,

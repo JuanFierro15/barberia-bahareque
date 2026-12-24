@@ -8,11 +8,11 @@ src/content/legal/
 ├── datos-personales/v1.md
 ├── cookies/v1.md
 ├── reembolso/v1.md          (opcional: solo si el negocio vende o cobra a distancia)
-└── aviso-privacidad/v1.md   (texto corto que va debajo del formulario)
+└── aviso-privacidad/v1.md   (texto corto, con el enlace a la política)
 ```
 
 Los `v1.md` de la plantilla son plantillas: el responsable de los datos es el
-cliente y Pharos Dev es el encargado. Antes del sitio final, el cliente da
+cliente, y quién es encargado del tratamiento lo define la revisión jurídica. Antes del sitio final, el cliente da
 sus datos, se completa cada marca y una abogada revisa los textos.
 
 ## Qué completa cada cliente
