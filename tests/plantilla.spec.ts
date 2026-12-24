@@ -185,7 +185,7 @@ test('5. Una ruta que no existe muestra la página 404 con su h1', async ({ page
   const respuesta = await page.goto('/no-existe');
   expect(respuesta?.status()).toBe(404);
   await expect(page.locator('h1')).toHaveText('Página no encontrada');
-  await expect(page.locator('a[href="/"]')).toBeVisible();
+  await expect(page.locator('main a[href="/"]')).toBeVisible();
 });
 
 test('6. canonical y og:url usan SITIO_URL, salvo en páginas con noindex', async ({ page }) => {

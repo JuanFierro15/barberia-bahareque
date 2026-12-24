@@ -1,0 +1,156 @@
+---
+import { getImage } from 'astro:assets';
+import BotonTurno from '../base/BotonTurno.astro';
+import Letrero from '../base/Letrero.astro';
+import palma from '../../assets/fotos/palma.jpg';
+import { horarioAgrupado } from '../../lib/negocio.ts';
+
+const foto = await getImage({
+  src: palma,
+  format: 'webp',
+  quality: 66,
+  widths: [600, 800, 1120, 1440, 1920, 2200],
+});
+---
+
+<section class="horario" id="horario" aria-labelledby="titulo-horario">
+  <div class="horario__foto">
+    <img
+      src={foto.src}
+      srcset={foto.srcSet.attribute}
+      sizes="(min-width: 48rem) max(100vw, 138vh, 66rem), max(100vw, 33rem, min(150vw, 42rem))"
+      width={palma.width}
+      height={palma.height}
+      alt="Hombre de barba y pelo en rizos, con camisa estampada, junto a una hoja de palma"
+      loading="lazy"
+      decoding="async"
+    />
+    <p class="aviso-foto horario__aviso">Foto de banco: no es del equipo ni un corte hecho aquí</p>
+  </div>
+
+  <div class="horario__letrero">
+    <Letrero>
+      <h2 id="titulo-horario">Aparta tu rato de la semana</h2>
+      <dl>
+        {
+          horarioAgrupado().map(({ dias, horas }) => (
+            <div>
+              <dt>{dias}</dt>
+              <dd>{horas}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <BotonTurno />
+    </Letrero>
+  </div>
+</section>
+
+<style>
+  .horario {
+    position: relative;
+    background-color: var(--color-verde);
+    color: var(--color-esmalte);
+  }
+
+  .horario__foto {
+    position: relative;
+    height: clamp(22rem, 100vw, 28rem);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 66% 30%;
+  }
+
+  /* En el celular el letrero se monta sobre la foto por abajo. */
+  .horario__aviso {
+    inset-block: 0 auto;
+    max-width: 17.5rem;
+    text-wrap: balance;
+    border-start-start-radius: 0;
+    border-end-start-radius: var(--radio-lg);
+  }
+
+  .horario__letrero {
+    position: relative;
+    max-width: 40rem;
+    margin: -3rem auto 0;
+    padding: 0 var(--margen) var(--espacio-8);
+  }
+
+  h2 {
+    font-size: var(--texto-letrero);
+    line-height: 1.05;
+  }
+
+  dl {
+    margin-block: var(--espacio-4) var(--espacio-5);
+    container-type: inline-size;
+  }
+
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--espacio-2);
+    padding-block: 0.6875rem;
+  }
+
+  dl div + div {
+    border-block-start: 1px solid var(--color-borde);
+  }
+
+  /* Si no caben el día y las horas en un renglón, se parten todas las filas. */
+  @container (max-width: 17.75rem) {
+    dl div {
+      flex-direction: column;
+    }
+  }
+
+  dt {
+    font-weight: 650;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 48rem) {
+    .horario {
+      display: grid;
+      align-items: center;
+      min-height: max(44rem, min(92vh, 120vw));
+    }
+
+    .horario__foto {
+      position: absolute;
+      inset: 0;
+      height: auto;
+    }
+
+    img {
+      object-position: 45% 38%;
+    }
+
+    .horario__aviso {
+      inset-block: auto 0;
+      max-width: 100%;
+      border-start-start-radius: var(--radio-lg);
+      border-end-start-radius: 0;
+    }
+
+    .horario__letrero {
+      inline-size: clamp(23rem, 36vw, 33rem);
+      max-width: none;
+      margin: 0 0 0 var(--lado);
+      padding: var(--espacio-8) 0;
+    }
+
+    dl {
+      font-size: clamp(1rem, 0.75rem + 0.45vw, 1.125rem);
+    }
+  }
+</style>

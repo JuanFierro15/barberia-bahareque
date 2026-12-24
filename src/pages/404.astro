@@ -1,5 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import Boton from '../components/base/Boton.astro';
+import Encabezado from '../components/base/Encabezado.astro';
+import Letrero from '../components/base/Letrero.astro';
+import Pie from '../components/base/Pie.astro';
 ---
 
 <Base
@@ -7,9 +11,43 @@ import Base from '../layouts/Base.astro';
   descripcion="La página que buscas no existe."
   noindex
 >
-  <main>
-    <h1>Página no encontrada</h1>
-    <p>La página que buscas no existe o cambió de dirección.</p>
-    <a href="/">Volver al inicio</a>
-  </main>
+  <div class="perdida">
+    <Encabezado />
+    <main>
+      <Letrero>
+        <h1>Página no encontrada</h1>
+        <p>La página que buscas no existe o cambió de dirección.</p>
+        <Boton href="/">Volver al inicio</Boton>
+      </Letrero>
+    </main>
+    <Pie />
+  </div>
 </Base>
+
+<style>
+  .perdida {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100svh;
+    background-color: var(--color-verde);
+  }
+
+  main {
+    align-self: center;
+    width: 100%;
+    max-width: calc(38rem + 2 * var(--lado));
+    padding: 7rem var(--lado) var(--espacio-8);
+  }
+
+  h1 {
+    font-size: var(--texto-letrero);
+  }
+
+  p {
+    margin-block: var(--espacio-3) var(--espacio-5);
+    color: var(--color-texto-secundario);
+    font-size: var(--texto-lg);
+    text-wrap: balance;
+  }
+</style>

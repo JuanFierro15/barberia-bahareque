@@ -1,0 +1,220 @@
+---
+import { getImage } from 'astro:assets';
+import interior from '../../assets/fotos/interior.jpg';
+import { enlaceWhatsApp, formatoPesos, servicios } from '../../lib/negocio.ts';
+
+const foto = await getImage({
+  src: interior,
+  format: 'webp',
+  quality: 68,
+  widths: [400, 560, 720, 900, 1200],
+});
+---
+
+<section class="precios" id="precios" aria-labelledby="titulo-precios">
+  <div class="precios__lista">
+    <h2 id="titulo-precios">Precios a la vista</h2>
+    <p>Toca un servicio y se abre WhatsApp con el mensaje listo.</p>
+    <ul>
+      {
+        servicios.map(({ nombre, precio, minutos, detalle }) => (
+          <li>
+            <a
+              class="precio"
+              href={enlaceWhatsApp(`Hola, quiero pedir un turno para ${nombre.toLowerCase()}.`)}
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="precio__nombre">{nombre}</span>
+              <span class="precio__minutos">
+                {minutos} minutos{detalle && `, ${detalle}`}
+              </span>
+              <span class="precio__puntos" aria-hidden="true" />
+              <span class="precio__valor">{formatoPesos(precio)}</span>
+              <span class="solo-lectores">, pedir turno por WhatsApp</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <figure class="precios__foto">
+    <img
+      src={foto.src}
+      srcset={foto.srcSet.attribute}
+      sizes="(min-width: 64rem) 41vw, (min-width: 48rem) 48vw, 100vw"
+      width={interior.width}
+      height={interior.height}
+      alt="Dos sillas de barbero antiguas, de cuero verde y esmalte blanco, sobre un piso de baldosa, con un espejo de madera al fondo y una palma junto a la ventana"
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption class="aviso-foto">Imagen ilustrativa, no es el local</figcaption>
+  </figure>
+</section>
+
+<style>
+  .precios {
+    display: grid;
+    gap: var(--espacio-7);
+    padding-block: var(--espacio-8);
+    background-color: var(--color-verde);
+    color: var(--color-esmalte);
+    --color-foco: var(--color-mostaza);
+  }
+
+  .precios__lista {
+    padding-inline: var(--margen);
+  }
+
+  h2 {
+    font-size: var(--texto-seccion);
+    line-height: 1.02;
+  }
+
+  h2 + p {
+    text-wrap: balance;
+    margin-block-start: var(--espacio-4);
+    color: var(--color-esmalte-tenue);
+    font-size: var(--texto-lg);
+  }
+
+  ul {
+    margin-block-start: clamp(1.25rem, 2.6vw, 2.25rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .precio {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0.75rem, 1fr) auto;
+    column-gap: clamp(0.5rem, 2.4vw, 0.75rem);
+    align-items: baseline;
+    padding-block: clamp(0.75rem, 1.1vw, 1rem);
+    color: inherit;
+    text-decoration: none;
+    transition: color 200ms ease-out;
+  }
+
+  .precio__nombre,
+  .precio__valor {
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.4rem, 1rem + 1.7vw, 2.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .precio__nombre,
+  .precio__puntos,
+  .precio__valor {
+    grid-row: 1;
+  }
+
+  .precio__minutos {
+    grid-area: 2 / 1 / auto / -1;
+    margin-block-start: var(--espacio-1);
+    color: var(--color-esmalte-tenue);
+    line-height: 1.35;
+    transition: color 200ms ease-out;
+  }
+
+  .precio__puntos {
+    border-block-end: 3px dotted var(--color-puntos);
+    transition: border-color 200ms ease-out;
+  }
+
+  .precio:is(:hover, :focus-visible) {
+    color: var(--color-mostaza);
+  }
+
+  .precio:is(:hover, :focus-visible) :is(.precio__minutos, .precio__puntos) {
+    border-color: currentcolor;
+    color: inherit;
+  }
+
+  .precios__foto {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-height: 38rem;
+    overflow: hidden;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 74%;
+    transform-origin: 50% 70%;
+  }
+
+  @media (min-width: 48rem) {
+    .precios {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: clamp(2.25rem, 6vw, 6.5rem);
+      align-items: center;
+      padding-block: clamp(5rem, 9vw, 9rem);
+    }
+
+    .precios__lista {
+      padding-inline: var(--lado) 0;
+    }
+
+    .precios__foto {
+      aspect-ratio: 3 / 5;
+      max-height: clamp(28rem, 82vh, 52rem);
+      border-radius: 1.5rem 0 0 1.5rem;
+    }
+
+    img {
+      object-position: 60% 62%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .precio__puntos {
+        animation: dibujar linear both;
+      }
+
+      img {
+        animation: acercar linear both;
+      }
+
+      /* Va aparte: junto a animation, el build lo mete en el atajo y Chrome descarta la regla. */
+      .precio__puntos,
+      img {
+        animation-timeline: view();
+      }
+
+      .precio__puntos {
+        animation-range: cover 2% cover 20%;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .precio,
+    .precio__minutos,
+    .precio__puntos {
+      transition: none;
+    }
+  }
+
+  @keyframes dibujar {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes acercar {
+    to {
+      transform: scale(1.05);
+    }
+  }
+</style>

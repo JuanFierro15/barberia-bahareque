@@ -5,9 +5,17 @@
   padding: var(--espacio-6) var(--lado);
   background-color: var(--color-hondo);
   --color-foco: var(--color-mostaza);
-  color: #c3d2c8;
+  color: var(--color-esmalte-tenue);
   font-family: var(--fuente-texto);
   font-size: var(--texto-sm);
+}
+
+.pie__marca {
+  color: var(--color-esmalte);
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-2xl);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .pie__lista {

@@ -15,6 +15,10 @@
   --color-teja: #a3431f;
   --color-mostaza: #e0b04a;
 
+  /* Sobre verde: textos secundarios y línea de puntos de los precios. */
+  --color-esmalte-tenue: #c3d2c8;
+  --color-puntos: #6d9682;
+
   /* Escala tipográfica */
   --texto-xs: 0.75rem;
   --texto-sm: 0.875rem;
@@ -23,6 +27,8 @@
   --texto-xl: 1.25rem;
   --texto-2xl: 1.5rem;
   --texto-3xl: 1.875rem;
+  --texto-seccion: clamp(2.25rem, 1.35rem + 3.7vw, 4.75rem);
+  --texto-letrero: clamp(1.875rem, 1.35rem + 1.8vw, 3.125rem);
 
   /* Familias */
   --fuente-titulos: 'Young Serif', Georgia, 'Times New Roman', serif;

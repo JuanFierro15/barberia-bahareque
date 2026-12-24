@@ -73,33 +73,40 @@ test.describe('sin animación', () => {
   });
 
   test('P2. El celular recibe la foto vertical y el computador la horizontal, dentro del peso', async ({
-    page,
+    browser,
+    baseURL,
   }) => {
-    for (const { ancho, alto, foto, tope } of [
-      { ancho: 390, alto: 844, foto: /silla-celular/, tope: 130_000 },
-      { ancho: 1440, alto: 900, foto: /silla-escritorio/, tope: 180_000 },
+    for (const { ancho, alto, densidad, foto, tope } of [
+      { ancho: 390, alto: 844, densidad: 1, foto: /silla-celular/, tope: 330_000 },
+      { ancho: 390, alto: 844, densidad: 3, foto: /silla-celular/, tope: 598_000 },
+      { ancho: 1440, alto: 900, densidad: 1, foto: /silla-escritorio/, tope: 560_000 },
     ]) {
+      const caso = `${ancho}x${alto} a ${densidad}x`;
+      // Un contexto por caso: con la caché del anterior, el peso saldría menor.
+      const contexto = await browser.newContext({ baseURL, deviceScaleFactor: densidad });
+      const page = await contexto.newPage();
       const pedidos: string[] = [];
-      let bytes = 0;
-      const anotar = async (respuesta: import('@playwright/test').Response) => {
+      const cuerpos: Array<Promise<Buffer>> = [];
+      page.on('response', (respuesta) => {
         pedidos.push(respuesta.url());
-        bytes += (await respuesta.body().catch(() => Buffer.alloc(0))).length;
-      };
-      // Sin esto, la página anterior también pide la foto al cambiar de tamaño.
-      await page.goto('about:blank');
-      page.on('response', anotar);
+        cuerpos.push(respuesta.body());
+      });
       await abrir(page, ancho, alto);
       await page.waitForLoadState('networkidle');
-      page.off('response', anotar);
+      const bytes = (await Promise.all(cuerpos)).reduce((suma, cuerpo) => suma + cuerpo.length, 0);
 
       const actual = await page
         .locator('.portada__foto')
         .evaluate((img: HTMLImageElement) => ({ url: img.currentSrc, ancho: img.naturalWidth }));
-      expect(actual.url).toMatch(foto);
-      expect(actual.ancho).toBeGreaterThan(0);
-      expect(pedidos.filter((url) => /\.webp$/.test(url))).toHaveLength(1);
-      expect(bytes, `${ancho}x${alto}`).toBeGreaterThan(40_000);
-      expect(bytes, `${ancho}x${alto}`).toBeLessThan(tope);
+      expect(actual.url, caso).toMatch(foto);
+      expect(actual.ancho, caso).toBeGreaterThan(0);
+      expect(
+        pedidos.filter((url) => /\/silla-[^/]*\.webp$/.test(url)),
+        caso,
+      ).toHaveLength(1);
+      expect(bytes, caso).toBeGreaterThan(40_000);
+      expect(bytes, caso).toBeLessThan(tope);
+      await contexto.close();
     }
   });
 
@@ -127,6 +134,39 @@ test.describe('sin animación', () => {
       }
       const contraste = (luminancia([245, 246, 241]) + 0.05) / (masClaro + 0.05);
       expect(contraste, `${ancho}x${alto}`).toBeGreaterThanOrEqual(4.5);
+    }
+
+    // El menú tiene más enlaces desde 768 px, y cada ancho le pone detrás otra parte de la foto.
+    for (const [ancho, alto, cantidad] of [
+      [320, 568, 2],
+      [360, 640, 2],
+      [390, 844, 2],
+      [768, 1024, 3],
+      [844, 390, 3],
+      [1024, 768, 3],
+      [1440, 900, 3],
+      [1920, 1080, 3],
+    ]) {
+      await abrir(page, ancho, alto);
+      const menu = page.locator('.encabezado nav');
+      const enlaces = menu.locator('a:visible');
+      await expect(enlaces).toHaveCount(cantidad);
+      await expect(enlaces.last()).toHaveCSS('color', 'rgb(245, 246, 241)');
+      const clip = (await menu.boundingBox())!;
+      await menu.evaluate((elemento) => (elemento.style.visibility = 'hidden'));
+      const { data, info } = await sharp(await page.screenshot({ clip }))
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      let masClaro = 0;
+      for (let i = 0; i < data.length; i += info.channels) {
+        masClaro = Math.max(masClaro, luminancia(data.subarray(i, i + 3)));
+      }
+      const pantalla = `menú en ${ancho}x${alto}`;
+      const texto = (luminancia([245, 246, 241]) + 0.05) / (masClaro + 0.05);
+      expect(texto, pantalla).toBeGreaterThanOrEqual(4.5);
+      // Mostaza: el texto al pasar el cursor y el aro de foco.
+      const mostaza = (luminancia([224, 176, 74]) + 0.05) / (masClaro + 0.05);
+      expect(mostaza, pantalla).toBeGreaterThanOrEqual(4.5);
     }
 
     const boton = page.locator('.portada .turno');

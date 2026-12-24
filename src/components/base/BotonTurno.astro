@@ -1,49 +1,14 @@
 ---
-import { enlaceWhatsApp } from '../../lib/negocio.ts';
+import Boton from './Boton.astro';
+import { enlaceWhatsApp, MENSAJE_TURNO } from '../../lib/negocio.ts';
 
 interface Props {
   mensaje?: string;
 }
 
-const { mensaje = 'Hola, quiero pedir un turno.' } = Astro.props;
+const { mensaje = MENSAJE_TURNO } = Astro.props;
 ---
 
-<a class="turno" href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener">
+<Boton href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener">
   Pedir turno por WhatsApp
-</a>
-
-<style>
-  .turno {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 3.5rem;
-    padding: var(--espacio-3) 1.75rem;
-    border-radius: 999px;
-    background-color: var(--color-verde);
-    color: var(--color-esmalte);
-    font-size: 1.0625rem;
-    font-weight: 650;
-    line-height: 1.25;
-    text-align: center;
-    text-decoration: none;
-    transition:
-      background-color 200ms ease-out,
-      transform 200ms ease-out;
-  }
-
-  .turno:hover {
-    background-color: var(--color-teja);
-  }
-
-  .turno:active {
-    transform: scale(0.98);
-  }
-
-  @media (max-width: 47.99rem) {
-    .turno {
-      width: 100%;
-      padding-inline: var(--espacio-4);
-    }
-  }
-</style>
+</Boton>
