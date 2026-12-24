@@ -1,0 +1,306 @@
+---
+import Boton from '../base/Boton.astro';
+import BotonTurno from '../base/BotonTurno.astro';
+import { enlaceWhatsApp, servicios } from '../../lib/negocio.ts';
+import {
+  avisoDeJornada,
+  diasConTurno,
+  JORNADAS,
+  jornadasDelDia,
+  mensajeDelTurno,
+  resumenDelServicio,
+} from '../../lib/turno.ts';
+
+const dias = diasConTurno();
+const [servicio] = servicios;
+const [dia] = dias;
+const jornadas = jornadasDelDia(dia);
+const [jornada] = jornadas;
+---
+
+<section class="arma" id="arma-tu-turno" aria-labelledby="titulo-arma">
+  <h2 id="titulo-arma">Arma tu turno</h2>
+
+  <div class="arma__cuerpo">
+    <div class="arma__alterno">
+      <p>Escríbenos con el servicio, el día y la jornada que quieres.</p>
+      <BotonTurno />
+    </div>
+
+    <div class="arma__turno">
+      {/* Los espacios van escritos: el build quita los que solo son saltos de renglón. */}
+      <p class="arma__frase">
+        Quiero{' '}
+        <span class="palabra">
+          <select id="turno-servicio" aria-label="Servicio">
+            {servicios.map(({ id, nombre }) => <option value={id}>{nombre.toLowerCase()}</option>)}
+          </select>
+        </span>{' '}
+        <span class="junto">
+          el{' '}
+          <span class="palabra">
+            <select id="turno-dia" aria-label="Día">
+              {dias.map(({ dia: nombre }) => <option value={nombre}>{nombre}</option>)}
+            </select>
+          </span>
+        </span>{' '}
+        <span class="cola">
+          en la{' '}
+          <span class="junto">
+            <span class="palabra">
+              <select id="turno-jornada" aria-label="Jornada">
+                {
+                  JORNADAS.map((nombre) => (
+                    <option
+                      value={nombre}
+                      selected={nombre === jornada}
+                      disabled={!jornadas.includes(nombre)}
+                    >
+                      {nombre}
+                    </option>
+                  ))
+                }
+              </select>
+            </span>.
+          </span>
+        </span>
+      </p>
+      <p class="arma__resumen">{resumenDelServicio(servicio)}</p>
+      <p class="arma__aviso" aria-live="polite">{avisoDeJornada(dia)}</p>
+      <div class="arma__envio">
+        <Boton
+          href={enlaceWhatsApp(mensajeDelTurno(servicio, dia, jornada))}
+          target="_blank"
+          rel="noopener"
+        >
+          Enviar por WhatsApp
+        </Boton>
+        <p class="arma__nota">
+          El turno queda apartado cuando la barbería te confirma la hora, no al enviar el mensaje.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { enlaceWhatsApp, servicios } from '../../lib/negocio.ts';
+  import {
+    avisoDeJornada,
+    diasConTurno,
+    jornadasDelDia,
+    mensajeDelTurno,
+    resumenDelServicio,
+    type Jornada,
+  } from '../../lib/turno.ts';
+
+  const seccion = document.querySelector<HTMLElement>('#arma-tu-turno')!;
+  const [servicio, dia, jornada] = seccion.querySelectorAll('select');
+  const resumen = seccion.querySelector('.arma__resumen')!;
+  const aviso = seccion.querySelector('.arma__aviso')!;
+  const enlace = seccion.querySelector<HTMLAnchorElement>('.arma__envio a')!;
+  const dias = diasConTurno();
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** Deja las jornadas, el precio, el aviso y el enlace como lo que se ve en la frase. */
+  function actualizar() {
+    const servicioEscogido = servicios.find(({ id }) => id === servicio.value)!;
+    const diaEscogido = dias.find((opcion) => opcion.dia === dia.value)!;
+    const jornadas = jornadasDelDia(diaEscogido);
+    for (const opcion of jornada.options) {
+      opcion.disabled = !jornadas.includes(opcion.value as Jornada);
+    }
+    if (!jornadas.includes(jornada.value as Jornada)) {
+      jornada.value = jornadas[0];
+      subrayar(jornada);
+    }
+    resumen.textContent = resumenDelServicio(servicioEscogido);
+    const texto = avisoDeJornada(diaEscogido);
+    // Sin cambio no se toca, para que el lector de pantalla no lo repita.
+    if (aviso.textContent !== texto) aviso.textContent = texto;
+    enlace.href = enlaceWhatsApp(
+      mensajeDelTurno(servicioEscogido, diaEscogido, jornada.value as Jornada),
+    );
+  }
+
+  /** Vuelve a dibujar el subrayado de una palabra, de izquierda a derecha. */
+  function subrayar(palabra: HTMLSelectElement) {
+    if (quieto.matches) return;
+    const { backgroundSize } = getComputedStyle(palabra);
+    palabra.animate(
+      { backgroundSize: [backgroundSize.replace('100%', '0%'), backgroundSize] },
+      { duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+    );
+  }
+
+  for (const palabra of [servicio, dia, jornada]) {
+    palabra.addEventListener('change', () => {
+      actualizar();
+      subrayar(palabra);
+    });
+  }
+  // El navegador puede devolver lo escogido antes, al recargar o al volver atrás.
+  window.addEventListener('pageshow', actualizar);
+  actualizar();
+  seccion.dataset.lista = '';
+</script>
+
+<style>
+  .arma {
+    padding: var(--espacio-8) var(--lado);
+    background-color: var(--color-fondo);
+    color: var(--color-verde);
+  }
+
+  h2 {
+    font-size: var(--texto-letrero);
+  }
+
+  /* La frase guarda su sitio desde el principio y el script solo cambia cuál de
+     los dos se ve: nada se mueve. Si el script no llega, queda el texto alterno. */
+  .arma__cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: var(--espacio-5);
+  }
+
+  .arma__alterno,
+  .arma__turno {
+    grid-area: 1 / 1;
+  }
+
+  .arma:not([data-lista]) .arma__turno {
+    visibility: hidden;
+  }
+
+  .arma[data-lista] .arma__alterno {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .arma__turno {
+      display: none;
+    }
+  }
+
+  .arma__alterno p {
+    max-width: 34ch;
+    margin-block-end: var(--espacio-5);
+    font-size: var(--texto-xl);
+    text-wrap: balance;
+  }
+
+  .arma__frase {
+    font-family: var(--fuente-titulos);
+    /* En pantallas angostas baja un poco: la palabra más larga cabe con el texto espaciado. */
+    font-size: min(var(--texto-seccion), 9.4vw);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+
+  .junto {
+    white-space: nowrap;
+  }
+
+  /* "en la tarde." baja entero al otro renglón y, si no cabe, se parte después de "la". */
+  .cola {
+    display: inline-block;
+  }
+
+  .palabra {
+    position: relative;
+    display: inline-block;
+  }
+
+  .palabra::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0.06em auto auto;
+    width: 0.32em;
+    height: 0.19em;
+    background-color: var(--color-teja);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    pointer-events: none;
+  }
+
+  select {
+    field-sizing: content;
+    appearance: none;
+    min-height: 2.75rem;
+    padding: 0 0.46em 0.04em 0;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(var(--color-teja), var(--color-teja)) 0 100% / 100% 0.085em
+      no-repeat;
+    color: inherit;
+    font: inherit;
+    line-height: 1.25;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition: color 200ms ease-out;
+  }
+
+  select:hover {
+    color: var(--color-teja);
+  }
+
+  /* La lista abierta va con la letra del texto: a tamaño de frase no cabría. */
+  option {
+    background-color: var(--color-fondo);
+    color: var(--color-verde);
+    font-family: var(--fuente-texto);
+    font-size: var(--texto-lg);
+    letter-spacing: normal;
+  }
+
+  option:disabled {
+    color: var(--color-borde);
+  }
+
+  .arma__resumen {
+    margin-block-start: var(--espacio-5);
+    font-size: var(--texto-2xl);
+    font-weight: 500;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    text-wrap: balance;
+  }
+
+  /* El renglón del aviso queda reservado: al salir no empuja el botón. */
+  .arma__aviso {
+    min-height: 1.55em;
+    margin-block: var(--espacio-1) var(--espacio-4);
+    color: var(--color-teja);
+    font-weight: 650;
+  }
+
+  .arma__nota {
+    max-width: 44ch;
+    margin-block-start: var(--espacio-4);
+    color: var(--color-texto-secundario);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 48rem) {
+    .arma {
+      padding-block: clamp(5rem, 9vw, 9rem);
+    }
+
+    .arma__envio {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--espacio-6);
+    }
+
+    .arma__nota {
+      margin-block-start: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    select {
+      transition: none;
+    }
+  }
+</style>

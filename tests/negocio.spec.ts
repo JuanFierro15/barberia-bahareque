@@ -142,9 +142,14 @@ test('N8. Ninguna página publicada trae un formulario ni queda su componente', 
   );
   expect(paginas).toContain('index.html');
   for (const pagina of paginas) {
-    expect(readFileSync(path.join(DIST, pagina), 'utf8'), pagina).not.toMatch(
-      /<(?:form|input|select|textarea)\b/i,
-    );
+    let html = readFileSync(path.join(DIST, pagina), 'utf8');
+    if (pagina === 'index.html') {
+      // Lo único permitido son los <select> de "Arma tu turno".
+      const seccion = /<section\b[^>]*\bid="arma-tu-turno"[\s\S]*?<\/section>/.exec(html)![0];
+      expect(seccion).not.toMatch(/<(?:form|input|textarea)\b/i);
+      html = html.replace(seccion, '');
+    }
+    expect(html, pagina).not.toMatch(/<(?:form|input|select|textarea)\b/i);
   }
   expect(existsSync(path.resolve('src/components/formulario'))).toBe(false);
   expect(existsSync(path.resolve('src/lib/opciones-formulario.ts'))).toBe(false);
