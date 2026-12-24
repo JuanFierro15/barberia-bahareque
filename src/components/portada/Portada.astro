@@ -166,6 +166,13 @@ const [fotoCelular, fotoEscritorio] = await Promise.all([
     }
   }
 
+  /* Acostado, el respaldo claro de la silla sube hasta el menú. */
+  @media (min-width: 48rem) and (orientation: landscape) and (max-height: 39.99rem) {
+    .portada::before {
+      background-image: linear-gradient(rgb(9 18 13 / 0.88), rgb(9 18 13 / 0.76) 45%, transparent);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .portada__foto {
       animation: none;

@@ -1,9 +1,15 @@
 ---
 // Letrero de lámina esmaltada: blanco, con filo verde, como la silla. Es el rasgo
-// propio del sitio; se usa sobre las fotos.
+// propio del sitio; se usa sobre las fotos. Con tono "placa" es la placa verde de
+// nomenclatura de una calle, atornillada al muro.
+interface Props {
+  tono?: 'esmalte' | 'placa';
+}
+
+const { tono = 'esmalte' } = Astro.props;
 ---
 
-<div class="letrero">
+<div class:list={['letrero', tono === 'placa' && 'letrero--placa']}>
   <div class="letrero__filo"><slot /></div>
 </div>
 
@@ -24,6 +30,34 @@
     padding: clamp(1.125rem, 5.4vw, 1.5rem) clamp(1rem, 4.6vw, 1.25rem);
     border: 3px solid var(--color-verde);
     border-radius: 0.75rem;
+  }
+
+  .letrero--placa {
+    background-color: var(--color-verde);
+    color: var(--color-esmalte);
+    box-shadow:
+      inset 0 2px 1px rgb(255 255 255 / 0.35),
+      inset 0 -5px 10px rgb(0 0 0 / 0.3),
+      0 2px 3px rgb(0 0 0 / 0.4),
+      0 18px 30px -12px rgb(0 0 0 / 0.5);
+  }
+
+  /* Un tornillo en cada esquina, por dentro del filo. */
+  .letrero--placa .letrero__filo {
+    --tornillo: radial-gradient(
+      circle closest-side,
+      var(--color-hondo) 24%,
+      var(--color-esmalte-tenue) 32% 84%,
+      transparent 96%
+    );
+    border-color: var(--color-esmalte);
+    background:
+      var(--tornillo) left 0.625rem top 0.625rem,
+      var(--tornillo) right 0.625rem top 0.625rem,
+      var(--tornillo) left 0.625rem bottom 0.625rem,
+      var(--tornillo) right 0.625rem bottom 0.625rem;
+    background-size: 0.75rem 0.75rem;
+    background-repeat: no-repeat;
   }
 
   @media (min-width: 48rem) and (orientation: landscape) {

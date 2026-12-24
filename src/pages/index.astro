@@ -2,6 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/base/Encabezado.astro';
 import Pie from '../components/base/Pie.astro';
+import DondeEstamos from '../components/ubicacion/DondeEstamos.astro';
+import Horario from '../components/horario/Horario.astro';
+import Precios from '../components/precios/Precios.astro';
 import Portada from '../components/portada/Portada.astro';
 ---
 
@@ -12,6 +15,9 @@ import Portada from '../components/portada/Portada.astro';
   <Encabezado />
   <main>
     <Portada />
+    <Precios />
+    <Horario />
+    <DondeEstamos />
   </main>
   <Pie />
 </Base>

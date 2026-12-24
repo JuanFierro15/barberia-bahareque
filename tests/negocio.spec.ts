@@ -5,8 +5,10 @@ import { configuracionSeo } from '../src/lib/configuracion-seo.ts';
 import {
   SITIO_DE_MUESTRA,
   enlaceWhatsApp,
+  formatoHora,
   formatoPesos,
   horario,
+  horarioAgrupado,
   negocio,
   servicios,
 } from '../src/lib/negocio.ts';
@@ -108,7 +110,9 @@ test('N6. La portada trae el título, la descripción, el h1, el párrafo y el b
     'Siéntate, conversa o quédate en silencio. Escríbenos y te apartamos el turno.',
   );
 
-  const enlace = page.getByRole('link', { name: 'Pedir turno por WhatsApp', exact: true });
+  const enlace = page
+    .locator('.portada')
+    .getByRole('link', { name: 'Pedir turno por WhatsApp', exact: true });
   await expect(enlace).toHaveAttribute(
     'href',
     'https://wa.me/573000000000?text=Hola%2C%20quiero%20pedir%20un%20turno.',
@@ -144,4 +148,102 @@ test('N8. Ninguna página publicada trae un formulario ni queda su componente', 
   }
   expect(existsSync(path.resolve('src/components/formulario'))).toBe(false);
   expect(existsSync(path.resolve('src/lib/opciones-formulario.ts'))).toBe(false);
+});
+
+test('N9. formatoHora pasa de 24 horas a a. m. y p. m., con la medianoche y el mediodía en 12', () => {
+  const casos: Array<[string, string]> = [
+    ['00:00', '12:00 a. m.'],
+    ['00:05', '12:05 a. m.'],
+    ['09:00', '9:00 a. m.'],
+    ['11:59', '11:59 a. m.'],
+    ['12:00', '12:00 p. m.'],
+    ['13:00', '1:00 p. m.'],
+    ['19:30', '7:30 p. m.'],
+    ['23:59', '11:59 p. m.'],
+  ];
+  for (const [hora, esperado] of casos) {
+    expect(formatoHora(hora), hora).toBe(esperado);
+  }
+});
+
+test('N10. horarioAgrupado sin argumentos da las tres filas de la barbería', () => {
+  expect(horarioAgrupado()).toEqual([
+    { dias: 'Martes a sábado', horas: '9:00 a. m. a 7:30 p. m.' },
+    { dias: 'Domingo', horas: '9:00 a. m. a 1:00 p. m.' },
+    { dias: 'Lunes', horas: 'Cerrado' },
+  ]);
+});
+
+test('N11. horarioAgrupado une solo los días seguidos con las mismas horas y deja los cerrados al final', () => {
+  const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  // Una letra por día: M de 8 a 12, T de 14 a 18:30, L de 8 a 18:30 y un punto si está cerrado.
+  const HORAS: Record<string, [string | null, string | null]> = {
+    M: ['08:00', '12:00'],
+    T: ['14:00', '18:30'],
+    L: ['08:00', '18:30'],
+    '.': [null, null],
+  };
+  const semana = (letras: string) =>
+    [...letras].map((letra, i) => ({
+      dia: SEMANA[i],
+      abre: HORAS[letra][0],
+      cierra: HORAS[letra][1],
+    }));
+  const manana = '8:00 a. m. a 12:00 p. m.';
+  const tarde = '2:00 p. m. a 6:30 p. m.';
+  const largo = '8:00 a. m. a 6:30 p. m.';
+
+  const casos: Array<[string, Array<{ dias: string; horas: string }>]> = [
+    ['M', [{ dias: 'Lunes', horas: manana }]],
+    [
+      '.....MM',
+      [
+        { dias: 'Sábado y domingo', horas: manana },
+        { dias: 'Lunes a viernes', horas: 'Cerrado' },
+      ],
+    ],
+    [
+      '..TTT..',
+      [
+        { dias: 'Miércoles a viernes', horas: tarde },
+        { dias: 'Lunes y martes', horas: 'Cerrado' },
+        { dias: 'Sábado y domingo', horas: 'Cerrado' },
+      ],
+    ],
+    [
+      'MM.MMM.',
+      [
+        { dias: 'Lunes y martes', horas: manana },
+        { dias: 'Jueves a sábado', horas: manana },
+        { dias: 'Miércoles', horas: 'Cerrado' },
+        { dias: 'Domingo', horas: 'Cerrado' },
+      ],
+    ],
+    // Coincide solo la hora de abrir, o solo la de cerrar: no se unen.
+    [
+      'MLTLLLL',
+      [
+        { dias: 'Lunes', horas: manana },
+        { dias: 'Martes', horas: largo },
+        { dias: 'Miércoles', horas: tarde },
+        { dias: 'Jueves a domingo', horas: largo },
+      ],
+    ],
+    ['.......', [{ dias: 'Lunes a domingo', horas: 'Cerrado' }]],
+    ['TTTTTTT', [{ dias: 'Lunes a domingo', horas: tarde }]],
+    ['', []],
+  ];
+  for (const [letras, esperado] of casos) {
+    expect(horarioAgrupado(semana(letras)), letras).toEqual(esperado);
+  }
+});
+
+test('N12. horarioAgrupado rechaza un día con una sola hora, en vez de mostrarlo cerrado', () => {
+  const lunes = { dia: 'lunes', abre: '08:00', cierra: '18:00' };
+  expect(() =>
+    horarioAgrupado([lunes, { dia: 'martes', abre: null, cierra: '18:00' }]),
+  ).toThrow(new Error('Al horario del martes le falta la hora de abrir.'));
+  expect(() =>
+    horarioAgrupado([lunes, { dia: 'martes', abre: '08:00', cierra: null }]),
+  ).toThrow(new Error('Al horario del martes le falta la hora de cerrar.'));
 });

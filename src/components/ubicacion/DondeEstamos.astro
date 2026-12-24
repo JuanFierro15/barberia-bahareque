@@ -1,0 +1,200 @@
+---
+import { getImage } from 'astro:assets';
+import Letrero from '../base/Letrero.astro';
+import muro from '../../assets/fotos/muro.jpg';
+import { enlaceWhatsApp, MENSAJE_TURNO, negocio } from '../../lib/negocio.ts';
+
+// El recorte vertical conserva el alto completo: el zócalo sigue al 80 %.
+const RECORTE = { width: 990, height: 1238 };
+const [fotoCelular, foto] = await Promise.all([
+  getImage({
+    src: muro,
+    format: 'webp',
+    quality: 62,
+    ...RECORTE,
+    fit: 'cover',
+    position: 'center',
+    widths: [720, 990],
+  }),
+  getImage({ src: muro, format: 'webp', quality: 62, widths: [1120, 1440, 1920, 2200] }),
+]);
+
+// Sin coma, toda la dirección es la calle y la placa no lleva barrio.
+const [calle, ...resto] = negocio.direccion.split(',');
+const barrio = resto.join(',').trim();
+---
+
+<section class="ubicacion" id="donde-estamos" aria-labelledby="titulo-ubicacion">
+  <picture>
+    <source
+      media="(max-width: 30rem)"
+      srcset={fotoCelular.srcSet.attribute}
+      sizes="40rem"
+      width={RECORTE.width}
+      height={RECORTE.height}
+    />
+    <img
+      src={foto.src}
+      srcset={foto.srcSet.attribute}
+      sizes="max(100vw, 80rem)"
+      width={muro.width}
+      height={muro.height}
+      alt="Muro encalado con zócalo verde y la sombra de una palma"
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+
+  <div class="ubicacion__muro">
+    <h2 id="titulo-ubicacion">Estamos en {negocio.ciudad}</h2>
+    <div class="ubicacion__placa">
+      <Letrero tono="placa">
+        <address>
+          <span class="ubicacion__calle">{calle}</span>
+          {barrio && <span>{barrio}</span>}
+          <span>{negocio.ciudad}, {negocio.departamento}</span>
+        </address>
+      </Letrero>
+    </div>
+    <div class="ubicacion__texto">
+      <p>Somos tres barberos y atendemos en el local, no a domicilio.</p>
+      <p>Bahareque es la pared de caña y barro de las casas viejas de la región.</p>
+      <a href={enlaceWhatsApp(MENSAJE_TURNO)} target="_blank" rel="noopener">
+        WhatsApp {negocio.whatsappVisible}
+      </a>
+    </div>
+  </div>
+
+  <p class="aviso-foto">Imagen ilustrativa, no es el local</p>
+</section>
+
+<style>
+  /* La foto se apoya abajo y su zócalo ocupa el último 20 %. La segunda fila lo
+     reserva: es un cuarto de la primera y, cuando manda el ancho de la foto, el
+     20 % de su alto (100vw * 1238 / 2200 * 0.2 = 11.3vw). */
+  .ubicacion {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: 4fr minmax(11.5vw, 1fr) / minmax(0, 1fr);
+    background-color: var(--color-esmalte);
+    /* El verde hondo aguanta el contraste sobre la sombra y las grietas. */
+    color: var(--color-hondo);
+  }
+
+  picture {
+    display: contents;
+  }
+
+  img {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 45% 100%;
+  }
+
+  .ubicacion__muro {
+    grid-row: 1;
+    display: grid;
+    gap: var(--espacio-6);
+    align-content: center;
+    padding: var(--espacio-8) var(--lado) var(--espacio-7);
+  }
+
+  h2 {
+    font-size: var(--texto-seccion);
+    line-height: 1.02;
+  }
+
+  .ubicacion__placa {
+    container-type: inline-size;
+    max-width: 34rem;
+  }
+
+  address {
+    display: grid;
+    padding-block: clamp(0.75rem, 5cqi, 2rem);
+    font-size: clamp(1.125rem, 4.6cqi, 1.5rem);
+    font-style: normal;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .ubicacion__calle {
+    margin-block-end: var(--espacio-2);
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.5rem, 9.6cqi, 4rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  .ubicacion__texto {
+    display: grid;
+    gap: var(--espacio-4);
+    justify-items: start;
+    max-width: 34ch;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .ubicacion__texto p {
+    text-wrap: balance;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+    font-weight: 650;
+    text-decoration-thickness: 2px;
+  }
+
+  a:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  /* Aquí va el recorte vertical: 100vw * 1238 / 990 * 0.2 = 25vw. */
+  @media (max-width: 30rem) {
+    .ubicacion {
+      grid-template-rows: 4fr minmax(25vw, 1fr);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    img {
+      object-position: 60% 100%;
+    }
+
+    .ubicacion {
+      min-height: max(40rem, min(88vh, 120vw));
+    }
+
+    .ubicacion__muro {
+      grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0 clamp(2rem, 6vw, 7rem);
+      align-content: stretch;
+      align-items: center;
+    }
+
+    h2 {
+      grid-row: 2;
+    }
+
+    .ubicacion__placa {
+      grid-area: 1 / 2 / -1 / auto;
+      width: 100%;
+      max-width: 42rem;
+      justify-self: end;
+    }
+
+    .ubicacion__texto {
+      grid-row: 3;
+      margin-block-start: var(--espacio-5);
+    }
+  }
+</style>
