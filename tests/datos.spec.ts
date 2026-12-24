@@ -139,6 +139,10 @@ test('D4. horarioEstructurado rechaza un día mal escrito en vez de publicarlo s
       { dia: 'miercoles', abre: '09:00', cierra: '19:30' },
     ]),
   ).toThrow(new Error('El horario trae un día que no existe: "miercoles".'));
+  // También un día cerrado: si no, el error quedaría escondido.
+  expect(() => horarioEstructurado([{ dia: 'luness', abre: null, cierra: null }])).toThrow(
+    new Error('El horario trae un día que no existe: "luness".'),
+  );
 });
 
 test('D5. Todas las páginas enlazan los dos íconos, con su tipo y su medida real, y el color del tema', async ({

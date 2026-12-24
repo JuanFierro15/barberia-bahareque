@@ -30,11 +30,12 @@ function diaEnIngles(dia: string): string {
 export function horarioEstructurado(dias: readonly HorarioDia[] = horario) {
   const grupos = new Map<string, { opens: string; closes: string; dayOfWeek: string[] }>();
   for (const { dia, abre, cierra } of dias) {
+    const nombre = diaEnIngles(dia);
     // Un día con una sola hora no llega aquí: horarioAgrupado() detiene el build.
     if (abre === null || cierra === null) continue;
     const clave = `${abre}-${cierra}`;
     const grupo = grupos.get(clave) ?? { opens: abre, closes: cierra, dayOfWeek: [] };
-    grupo.dayOfWeek.push(diaEnIngles(dia));
+    grupo.dayOfWeek.push(nombre);
     grupos.set(clave, grupo);
   }
   return [...grupos.values()].map((grupo) => ({ '@type': 'OpeningHoursSpecification', ...grupo }));

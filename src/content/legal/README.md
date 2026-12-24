@@ -80,8 +80,8 @@ Sin la carpeta, el sitio no publica la página ni su enlace del pie, y
 - **La versión vigente se decide al compilar.** El día en que entra en vigor
   una versión nueva hay que volver a compilar el sitio con
   `npm run build:final` (que también regenera `servidor/privado/vigentes.json`)
-  y subir los dos juntos. Si no, el servidor rechaza los envíos con "Recarga
-  la página: el documento cambió.".
+  y subir los dos juntos. Este sitio no tiene formulario; en uno que lo tenga,
+  el servidor rechaza los envíos si los dos no coinciden.
 - **Subida en binario:** los archivos se suben en binario (cPanel con `.zip`,
   SFTP o FTP binario), nunca FTP en modo ASCII, que cambia los saltos de línea
   y la huella.
