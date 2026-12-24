@@ -621,7 +621,7 @@ test.describe('sin animación', () => {
       expect(moviles, ruta).toEqual([]);
     }
     await page.goto('/');
-    for (const selector of ['.precio', '.precio__minutos', '.precio__puntos']) {
+    for (const selector of ['.precio', '.precio__minutos', '.precio__puntos', '.encabezado a']) {
       await expect(page.locator(selector).first()).toHaveCSS('transition-duration', '0s');
     }
   });
@@ -776,7 +776,7 @@ test('S16. La portada y la 404 no traen JavaScript ni promesas que la barbería 
   }
 });
 
-test('S17. La 404 trae el menú, el letrero con sus textos, la vuelta al inicio y el pie', async ({
+test('S17. La 404 trae el letrero con sus textos, la vuelta al inicio y el pie', async ({
   page,
 }) => {
   expect((await page.goto('/no-existe'))?.status()).toBe(404);
