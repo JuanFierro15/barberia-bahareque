@@ -334,6 +334,10 @@ test.describe('sin animación', () => {
       expect(letrero.y / alto, `${ancho}`).toBeGreaterThanOrEqual(0.37);
       const boton = (await page.locator('.portada .turno').boundingBox())!;
       expect(boton.y + boton.height, `${ancho}`).toBeLessThanOrEqual(alto);
+      // La foto llega hasta el aviso: sin un corte recto detrás del letrero.
+      const foto = (await page.locator('.portada__foto').boundingBox())!;
+      const aviso = (await page.locator('.portada__aviso').boundingBox())!;
+      expect(foto.y + foto.height, `${ancho}`).toBeGreaterThanOrEqual(aviso.y);
     }
     for (const selector of ['.precio__valor >> nth=0', '.precio__valor >> nth=4', '.ubicacion__calle']) {
       await expect(page.locator(selector)).toHaveCSS('font-variant-numeric', 'lining-nums');
@@ -830,9 +834,13 @@ test('S17. La 404 trae el letrero con sus textos, la vuelta al inicio y el pie',
   await expect(page.locator('footer.pie')).toBeVisible();
   const volver = page.getByRole('link', { name: 'Volver al inicio', exact: true });
   await expect(volver).not.toHaveAttribute('target');
-  await expect(
-    page.locator('main').getByRole('link', { name: 'Pedir turno por WhatsApp', exact: true }),
-  ).toHaveAttribute('href', 'https://wa.me/573000000000?text=Hola%2C%20quiero%20pedir%20un%20turno.');
+  const pedir = page.locator('main').getByRole('link', { name: 'Pedir turno por WhatsApp', exact: true });
+  await expect(pedir).toHaveAttribute(
+    'href',
+    'https://wa.me/573000000000?text=Hola%2C%20quiero%20pedir%20un%20turno.',
+  );
+  await expect(pedir).toHaveAttribute('target', '_blank');
+  await expect(pedir).toHaveAttribute('rel', 'noopener');
   const aspecto = (enlace: Locator) =>
     enlace.evaluate((nodo) => {
       const { backgroundColor, color, borderRadius, fontSize, minHeight } = getComputedStyle(nodo);
