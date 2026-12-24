@@ -24,6 +24,8 @@ body {
   font-size: var(--texto-base);
   font-weight: 400;
   line-height: 1.55;
+  /* Las cifras de Young Serif son bajas por defecto y el cero se confunde con una o. */
+  font-variant-numeric: lining-nums;
   color: var(--color-texto);
   background-color: var(--color-fondo);
 }

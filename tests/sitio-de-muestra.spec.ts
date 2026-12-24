@@ -105,7 +105,7 @@ test('M2. Sin SITIO_DEMO ni SITIO_PRUEBAS, un error de SEO detiene el build y no
 
     const portada = path.join(copia, 'src', 'components', 'portada', 'Portada.astro');
     const original = readFileSync(portada, 'utf8');
-    const h1 = '<h1>La barbería de Neiva donde nadie te afana</h1>';
+    const h1 = '<h1>La barbería de&nbsp;Neiva donde nadie te afana</h1>';
     expect(original).toContain(h1);
     writeFileSync(portada, original.replace(h1, '<h1>La barbería donde nadie te afana</h1>'));
     const sinCiudad = compilar(copia, 'dist');

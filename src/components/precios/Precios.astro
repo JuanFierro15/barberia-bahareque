@@ -13,7 +13,7 @@ const foto = await getImage({
 
 <section class="precios" id="precios" aria-labelledby="titulo-precios">
   <div class="precios__lista">
-    <h2 id="titulo-precios">Precios a la vista</h2>
+    <h2 id="titulo-precios">Precios a&nbsp;la vista</h2>
     <p>Toca un servicio y se abre WhatsApp con el mensaje listo.</p>
     <ul>
       {
@@ -29,6 +29,7 @@ const foto = await getImage({
               <span class="precio__minutos">
                 {minutos} minutos{detalle && `, ${detalle}`}
               </span>
+              <span class="precio__pedir" aria-hidden="true">Pedir</span>
               <span class="precio__puntos" aria-hidden="true" />
               <span class="precio__valor">{formatoPesos(precio)}</span>
               <span class="solo-lectores">, pedir turno por WhatsApp</span>
@@ -58,7 +59,7 @@ const foto = await getImage({
   .precios {
     display: grid;
     gap: var(--espacio-7);
-    padding-block: var(--espacio-8);
+    padding-block: var(--espacio-8) 0;
     background-color: var(--color-verde);
     color: var(--color-esmalte);
     --color-foco: var(--color-mostaza);
@@ -114,11 +115,22 @@ const foto = await getImage({
   }
 
   .precio__minutos {
-    grid-area: 2 / 1 / auto / -1;
+    grid-area: 2 / 1 / auto / 3;
     margin-block-start: var(--espacio-1);
     color: var(--color-esmalte-tenue);
     line-height: 1.35;
     transition: color 200ms ease-out;
+  }
+
+  .precio__pedir {
+    grid-area: 2 / 3;
+    justify-self: end;
+    margin-block-start: var(--espacio-1);
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
 
   .precio__puntos {
@@ -136,8 +148,17 @@ const foto = await getImage({
       display: none;
     }
 
+    .precio__minutos {
+      grid-column: 1;
+    }
+
     .precio__valor {
       grid-row: 3;
+    }
+
+    .precio__pedir {
+      grid-area: 4 / 1;
+      justify-self: start;
     }
   }
 

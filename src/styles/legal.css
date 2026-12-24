@@ -11,18 +11,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-4);
-  padding: var(--espacio-3) var(--espacio-4);
-  background-color: var(--color-fondo);
-  border-bottom: 1px solid var(--color-texto-secundario);
+  padding: var(--espacio-3) var(--lado);
+  background-color: var(--color-verde);
+  --color-foco: var(--color-mostaza);
 }
 
 .legal-barra__marca {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--color-primario);
+  color: var(--color-esmalte);
   font-family: var(--fuente-titulos);
-  font-size: var(--texto-lg);
+  font-size: var(--texto-xl);
+  letter-spacing: -0.015em;
   text-decoration: none;
 }
 
@@ -30,14 +31,13 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-inline: var(--espacio-2);
-  color: var(--color-primario);
+  color: var(--color-esmalte);
   font-size: var(--texto-sm);
   font-weight: 600;
 }
 
 .legal-contenido {
-  padding: var(--espacio-7) var(--espacio-4) var(--espacio-8);
+  padding: var(--espacio-7) var(--lado) var(--espacio-8);
 }
 
 .legal-articulo {
@@ -125,11 +125,11 @@
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  padding: var(--espacio-2) var(--espacio-4);
+  padding: var(--espacio-2) var(--espacio-5);
   color: var(--color-primario);
   background-color: var(--color-fondo);
-  border: 1px solid var(--color-primario);
-  border-radius: var(--radio-sm);
+  border: 2px solid var(--color-primario);
+  border-radius: 999px;
   font-family: var(--fuente-texto);
   font-size: var(--texto-sm);
   font-weight: 600;
